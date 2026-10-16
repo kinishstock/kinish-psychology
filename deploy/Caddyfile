@@ -1,0 +1,35 @@
+# Caddy: HTTPS, статика сайта, прокси API. Замените example.com на свой домен.
+example.com {
+	encode zstd gzip
+
+	# Заголовки безопасности для всех ответов: и для статики, и для API.
+	# CSP совпадает с SECURITY_HEADERS в server/security.mjs. Инлайн-стили нужны из-за атрибутов style в вёрстке.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), geolocation=(), microphone=(self), payment=()"
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Resource-Policy same-origin
+		-Server
+	}
+
+	# API на локальном порту. Снаружи порт 8787 недоступен.
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8787 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+
+	# Сайт — статические файлы из production-сборки (node scripts/build-site.mjs).
+	handle {
+		root * /srv/kinish/site
+		file_server
+	}
+
+	log {
+		output file /var/log/caddy/kinish.log
+		format json
+	}
+}

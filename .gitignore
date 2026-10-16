@@ -1,0 +1,27 @@
+node_modules/
+data/kinish.db*
+data/backups/
+dist/
+*.key
+.env
+.env.*
+data/*.db*
+data/dev-notes.key
+# Резервные копии и служебные файлы копий (зашифрованы, но всё равно не в Git)
+data/**/*.enc
+data/**/*.part
+data/**/.verify-*
+data/**/.tmp-*
+*.db.enc
+# Ключи и секреты: только вне репозитория, даже если имя другое
+*.pem
+*.p12
+secrets/
+# Служебное
+.DS_Store
+*.log
+.claude/settings.local.json
+# Локальные инструменты и машинно-зависимые файлы (пути домашнего каталога)
+.claude/
+.impeccable/
+launchd/

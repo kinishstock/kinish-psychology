@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <!-- ИНДЕКСАЦИЯ: сейчас закрыта (демо). Для запуска production удалить строку robots и выполнить шаги из README, раздел «Индексация». -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dr. Kinish — демонстрационный прототип платформы психологической практики.">
+  <title>Dr. Kinish</title>
+  <meta property="og:title" content="Dr. Kinish — демо психологической практики">
+  <meta property="og:description" content="Консультации, курсы и упражнения для самопонимания. Демонстрационный прототип.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#f3eee6">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+  <!-- Тоннель: стены, потолок и пол реагируют на указатель мыши (js/depth.js). Декоративно, скрыт от программ чтения экрана. -->
+  <div class="depth-bg" aria-hidden="true"><span class="depth-blob depth-blob--a"></span><span class="depth-blob depth-blob--b"></span></div>
+  <div class="tunnel" aria-hidden="true">
+    <div class="tunnel__wall tunnel__wall--left"></div>
+    <div class="tunnel__wall tunnel__wall--right"></div>
+    <div class="tunnel__wall tunnel__wall--top"></div>
+    <div class="tunnel__wall tunnel__wall--bottom"></div>
+  </div>
+  <div id="app">
+    <p class="loading" role="status">…</p>
+  </div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <noscript>JavaScript is required. / Для демонстрации нужен JavaScript.</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

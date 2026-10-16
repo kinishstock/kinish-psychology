@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Админ-панель · Kinish</title>
+  <style>
+    :root { --bg: #f6f5f2; --fg: #1d1d1b; --muted: #6b6a64; --line: #d9d6cd; --accent: #2f5d50; --danger: #9b2c2c; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161614; --fg: #ecebe6; --muted: #a3a097; --line: #3a3934; --accent: #7fb8a5; --danger: #e08a8a; } }
+    :root[data-theme="dark"] { --bg: #161614; --fg: #ecebe6; --muted: #a3a097; --line: #3a3934; --accent: #7fb8a5; --danger: #e08a8a; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+    main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 1.4rem; margin: 8px 0 16px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { border: 1px solid var(--line); background: transparent; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.danger { color: var(--danger); }
+    button[aria-pressed="true"] { border-color: var(--accent); }
+    input, select, textarea { border: 1px solid var(--line); background: transparent; border-radius: 6px; padding: 6px 8px; max-width: 100%; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+    .card { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+    .muted { color: var(--muted); }
+    .error { color: var(--danger); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+    .scroll { overflow-x: auto; }
+    button { min-height: 36px; }
+    dialog { box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); max-width: 440px; width: calc(100vw - 32px); padding: 20px; }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+    dialog input { width: 100%; box-sizing: border-box; margin-top: 8px; }
+    dialog h2 { font-size: 1.1rem; margin: 0 0 8px; }
+    @media (max-width: 640px) {
+      main { padding: 12px; }
+      nav button { flex: 1 1 auto; }
+      input:not([type="checkbox"]), select, textarea { width: 100%; box-sizing: border-box; min-height: 40px; }
+      label { display: block; width: 100%; margin-bottom: 6px; }
+      label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 8px; }
+      .row { align-items: stretch; }
+      .row > * { flex: 1 1 100%; }
+      table, thead, tbody, tr, td { display: block; width: 100%; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      tr { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; margin-bottom: 10px; }
+      td { border: 0; padding: 4px 0; display: grid; grid-template-columns: minmax(0, 110px) minmax(0, 1fr); gap: 8px; }
+      td > * { min-width: 0; max-width: 100%; }
+      td button { max-width: 100%; white-space: normal; }
+      td::before { content: attr(data-label); color: var(--muted); font-size: 0.85rem; }
+      td:empty { display: none; }
+      td > .row { margin: 0; width: 100%; box-sizing: border-box; }
+      tr { box-sizing: border-box; }
+      .card { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Админ-панель</h1>
+    <section id="login" hidden>
+      <form id="login-form" class="card" autocomplete="on">
+        <div class="row"><label>Email <input name="email" type="email" required autocomplete="username"></label></div>
+        <div class="row"><label>Пароль <input name="password" type="password" required autocomplete="current-password"></label></div>
+        <div class="row"><button class="primary" type="submit">Войти</button></div>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+    <section id="panel" hidden>
+      <div class="row"><span id="who" class="muted"></span><button id="logout" type="button">Выйти</button></div>
+      <nav id="tabs">
+        <button type="button" data-tab="requests">Заявки</button>
+        <button type="button" data-tab="customers">Клиенты</button>
+        <button type="button" data-tab="bookings">Записи</button>
+        <button type="button" data-tab="orders">Заказы</button>
+        <button type="button" data-tab="products">Курсы и продукты</button>
+        <button type="button" data-tab="audit">Журнал</button>
+      </nav>
+      <p id="status" class="muted" role="status"></p>
+      <div id="view" class="scroll"></div>
+    </section>
+  </main>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog" id="confirm-form">
+      <h2 id="confirm-title"></h2>
+      <p class="muted" id="confirm-text"></p>
+      <label>Введите DELETE для подтверждения
+        <input id="confirm-input" autocomplete="off" aria-describedby="confirm-error">
+      </label>
+      <p id="confirm-error" class="error" role="alert"></p>
+      <div class="row">
+        <button type="button" class="danger" id="confirm-submit" disabled>Удалить</button>
+        <button type="button" id="confirm-cancel">Отмена</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

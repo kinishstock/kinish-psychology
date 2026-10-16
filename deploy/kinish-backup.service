@@ -1,0 +1,10 @@
+[Unit]
+Description=Kinish database backup and verification
+
+[Service]
+Type=oneshot
+User=kinish
+WorkingDirectory=/srv/kinish/app
+EnvironmentFile=/etc/kinish/api.env
+ExecStart=/usr/bin/node scripts/db-backup.mjs
+ExecStartPost=/usr/bin/node scripts/db-restore-check.mjs

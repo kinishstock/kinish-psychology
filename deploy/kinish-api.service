@@ -1,0 +1,21 @@
+# systemd: API сервер. Секреты задаются в /etc/kinish/api.env (права 600, владелец root).
+[Unit]
+Description=Kinish API
+After=network.target
+
+[Service]
+Type=simple
+User=kinish
+WorkingDirectory=/srv/kinish/app
+EnvironmentFile=/etc/kinish/api.env
+ExecStart=/usr/bin/node server/main.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/kinish/data
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

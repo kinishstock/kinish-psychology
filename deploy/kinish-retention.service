@@ -1,0 +1,9 @@
+[Unit]
+Description=Kinish retention purge: dry run only. Add --apply here after the owner approves the periods
+
+[Service]
+Type=oneshot
+User=kinish
+WorkingDirectory=/srv/kinish/app
+EnvironmentFile=/etc/kinish/api.env
+ExecStart=/usr/bin/node scripts/retention-purge.mjs

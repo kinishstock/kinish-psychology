@@ -1,0 +1,12 @@
+{
+  "name": "kinish-psychology",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Демонстрационный прототип Dr. Kinish (без зависимостей)",
+  "scripts": {
+    "start": "python3 -m http.server 5173",
+    "check": "for f in js/*.js js/pages/*.js; do node --check \"$f\" || exit 1; done && echo OK",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

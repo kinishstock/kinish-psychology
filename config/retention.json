@@ -1,0 +1,12 @@
+{
+  "_comment": "Сроки хранения. approved=false: автоматических действий нет, что бы ни стояло в категориях. Менять только после утверждения владельцем и проверки юристом (docs/compliance/retention-proposal.md).",
+  "approved": false,
+  "categories": {
+    "requests":  { "days": null, "action": "delete" },
+    "adminLog":  { "days": null, "action": "delete" },
+    "bookings":  { "days": null, "action": "delete" },
+    "notes":     { "days": null, "action": "delete" },
+    "orders":    { "days": null, "action": "delete" },
+    "consents":  { "days": null, "action": "delete" }
+  }
+}

@@ -1,0 +1,5 @@
+# Демо: индексация закрыта через <meta name="robots" content="noindex"> в index.html.
+# Disallow не используется: иначе поисковик не увидит noindex.
+# Карта сайта не указана до запуска (см. README, раздел «Индексация»).
+User-agent: *
+Allow: /

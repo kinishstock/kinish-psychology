@@ -1,0 +1,14 @@
+{
+  "name": "Dr. Kinish (демо)",
+  "short_name": "Dr. Kinish",
+  "description": "Демонстрационный прототип психологической практики.",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3eee6",
+  "theme_color": "#f3eee6",
+  "lang": "ru",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
