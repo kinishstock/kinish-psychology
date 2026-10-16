@@ -17,9 +17,8 @@ example.com {
 
 	# API на локальном порту. Снаружи порт 8787 недоступен.
 	handle /api/* {
-		reverse_proxy 127.0.0.1:8787 {
-			header_up X-Forwarded-For {remote_host}
-		}
+		# Caddy дописывает адрес клиента в X-Forwarded-For сам; сервер берёт последний адрес (TRUST_PROXY=true).
+		reverse_proxy 127.0.0.1:8787
 	}
 
 	# Сайт — статические файлы из production-сборки (node scripts/build-site.mjs).

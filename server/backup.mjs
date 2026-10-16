@@ -2,7 +2,7 @@
 // Копия содержит персональные данные даже при зашифрованных полях, поэтому файл шифруется целиком (AES-256-GCM).
 // Ключ копий отдельный от ключа заметок: потеря одного не должна раскрывать другое. Ключ хранится вне репозитория.
 import { DatabaseSync } from 'node:sqlite';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { basename, dirname, join } from 'node:path';
 import { SCHEMA_VERSION } from './db.mjs';
@@ -72,20 +72,21 @@ export function createBackup(db, dir, now = new Date(), { key } = {}) {
   return file;
 }
 
-// Расшифровка во временный файл рядом с копией. Вызывающий удаляет его после работы.
+// Расшифровка во временный каталог 0700 (не в каталог копий). Вызывающий удаляет его после работы.
 function materialize(file, key) {
-  if (!file.endsWith('.enc')) return { path: file, temp: false };
+  if (!file.endsWith('.enc')) return { path: file, dir: null };
   if (!key) throw new Error('backup_key_missing');
   const plain = decryptBuffer(key, readFileSync(file));
-  const path = join(dirname(file), `.verify-${randomBytes(8).toString('hex')}.db`);
+  const dir = mkdtempSync(join(dirname(file), '.verify-'));
+  const path = join(dir, 'plain.db');
   writeFileSync(path, plain, { mode: 0o600 });
-  return { path, temp: true };
+  return { path, dir };
 }
 
 // Проверка: целостность, версия схемы, число строк по таблицам.
 export function verifyBackup(file, { key } = {}) {
   if (!existsSync(file)) throw new Error('backup_missing');
-  const { path, temp } = materialize(file, key);
+  const { path, dir } = materialize(file, key);
   try {
     const db = new DatabaseSync(path, { readOnly: true });
     try {
@@ -102,7 +103,7 @@ export function verifyBackup(file, { key } = {}) {
       db.close();
     }
   } finally {
-    if (temp) rmSync(path, { force: true });
+    if (dir) rmSync(dir, { recursive: true, force: true });
   }
 }
 
@@ -136,12 +137,19 @@ export function restoreBackup(file, target, { force = false, key } = {}) {
   verifyBackup(file, { key });
   if (existsSync(target) && !force) throw new Error('target_exists');
   for (const suffix of ['-wal', '-shm']) rmSync(target + suffix, { force: true });
-  if (file.endsWith('.enc')) {
-    writeFileSync(target, decryptBuffer(key, readFileSync(file)), { mode: 0o600 });
-  } else {
-    copyFileSync(file, target);
+  // Запись во временный файл рядом с целью, затем переименование: сбой не оставляет наполовину записанную базу.
+  mkdirSync(dirname(target), { recursive: true, mode: 0o700 });
+  const part = `${target}.restore-part`;
+  const plain = file.endsWith('.enc') ? decryptBuffer(key, readFileSync(file)) : readFileSync(file);
+  writeFileSync(part, plain, { mode: 0o600 });
+  try {
+    const result = verifyBackup(part);
+    renameSync(part, target);
+    return result;
+  } catch (error) {
+    rmSync(part, { force: true });
+    throw error;
   }
-  return verifyBackup(target);
 }
 
 // Оставляет последние keep копий. Удаляются только файлы kinish-*.db и kinish-*.db.enc.

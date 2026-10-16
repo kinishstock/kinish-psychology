@@ -223,3 +223,40 @@ test('ключ копий не совпадает с ключом заметок
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('подмена байта в зашифрованной копии: расшифровка падает, целевой файл не создаётся', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'kinish-tamper-'));
+  try {
+    const s = setup(dir);
+    assert.equal(run('db-backup.mjs', s.env).status, 0);
+    const backups = join(dir, 'backups');
+    const file = readdirSync(backups).find((n) => n.endsWith('.db.enc'));
+    const bytes = readFileSync(join(backups, file));
+    bytes[bytes.length - 5] ^= 0x01;
+    writeFileSync(join(backups, file), bytes);
+    const target = join(dir, 'restored-tamper.db');
+    const cli = spawnSync(process.execPath, [join(root, 'scripts', 'db-restore.mjs'), join(backups, file), target], { env: { PATH: process.env.PATH, BACKUP_KEY_FILE: s.backupKeyFile }, encoding: 'utf8' });
+    assert.equal(cli.status, 1);
+    assert.match(cli.stderr, /backup_decrypt_failed/);
+    assert.equal(existsSync(target), false);
+    assert.equal(existsSync(`${target}.restore-part`), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('неверный заголовок файла копии отклоняется', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'kinish-magic-'));
+  try {
+    const s = setup(dir);
+    assert.equal(run('db-backup.mjs', s.env).status, 0);
+    const backups = join(dir, 'backups');
+    const file = readdirSync(backups).find((n) => n.endsWith('.db.enc'));
+    writeFileSync(join(backups, file), Buffer.concat([Buffer.from('XXXXX'), readFileSync(join(backups, file)).subarray(5)]));
+    const check = run('db-restore-check.mjs', s.env);
+    assert.equal(check.status, 1);
+    assert.match(check.stderr, /backup_format_invalid/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

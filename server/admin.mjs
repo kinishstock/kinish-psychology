@@ -91,7 +91,18 @@ export function registerAdminRoutes(route, ctx, requireUser) {
     const customer = findClient(ctx, params.id);
     const body = await readJsonBody(req, ctx.config.bodyLimitBytes);
     if (body.confirm !== 'DELETE') throw new HttpError(400, 'confirmation_required');
-    ctx.db.prepare('DELETE FROM users WHERE id = ? AND role = ?').run(customer.id, 'client');
+    // Заказы и согласия остаются: миграция 6 отвязывает их от клиента (user_id = NULL), а не удаляет.
+    // Срок их хранения юрист ещё не утвердил, поэтому автоматического удаления и обезличивания нет.
+    // Заявки с сайта не привязаны к аккаунту по ключу: удаляем по совпадению email. Всё в одной транзакции.
+    ctx.db.exec('BEGIN IMMEDIATE');
+    try {
+      ctx.db.prepare('DELETE FROM contact_requests WHERE lower(email) = lower(?)').run(customer.email);
+      ctx.db.prepare('DELETE FROM users WHERE id = ? AND role = ?').run(customer.id, 'client');
+      ctx.db.exec('COMMIT');
+    } catch (error) {
+      ctx.db.exec('ROLLBACK');
+      throw error;
+    }
     audit(ctx, actor.id, 'delete_customer', `user:${customer.id}`);
     return { status: 200, body: { ok: true } };
   });
@@ -123,7 +134,7 @@ export function registerAdminRoutes(route, ctx, requireUser) {
     const status = new URL(req.url, 'http://localhost').searchParams.get('status');
     if (status && !['not_paid', 'paid', 'failed', 'refunded'].includes(status)) throw new HttpError(400, 'invalid_status');
     const rows = ctx.db.prepare(`
-      SELECT orders.*, users.email AS customer_email FROM orders JOIN users ON users.id = orders.user_id
+      SELECT orders.*, users.email AS customer_email FROM orders LEFT JOIN users ON users.id = orders.user_id
       WHERE (? IS NULL OR orders.payment_status = ?) ORDER BY orders.id DESC LIMIT 200
     `).all(status, status);
     audit(ctx, actor.id, 'list_orders', `status:${status || 'all'}`);

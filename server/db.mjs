@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-const MIGRATIONS = [
+export const MIGRATIONS = [
   `
   CREATE TABLE users (
     id INTEGER PRIMARY KEY,
@@ -149,6 +149,39 @@ const MIGRATIONS = [
     created_at TEXT NOT NULL
   );
   `,
+  // Миграция 6: заказы и согласия сохраняются при удалении клиента (user_id становится NULL, а не каскадно удаляется).
+  // Таблицы пересоздаются, поэтому миграция выполняется с выключенными внешними ключами (см. migrate).
+  `-- fk-off
+    CREATE TABLE orders_new (
+      id INTEGER PRIMARY KEY,
+      user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      product_id TEXT NOT NULL,
+      amount INTEGER NOT NULL,
+      currency TEXT NOT NULL,
+      payment_status TEXT NOT NULL CHECK (payment_status IN ('not_paid', 'paid', 'failed', 'refunded')),
+      payment_ref TEXT,
+      created_at TEXT NOT NULL
+    );
+    INSERT INTO orders_new (id, user_id, product_id, amount, currency, payment_status, payment_ref, created_at)
+      SELECT id, user_id, product_id, amount, currency, payment_status, payment_ref, created_at FROM orders;
+    DROP TABLE orders;
+    ALTER TABLE orders_new RENAME TO orders;
+    CREATE INDEX orders_user ON orders(user_id);
+    CREATE TABLE consents_new (
+      id INTEGER PRIMARY KEY,
+      user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      consent_type TEXT NOT NULL,
+      status TEXT NOT NULL CHECK (status IN ('granted', 'withdrawn')),
+      text_version TEXT NOT NULL,
+      language TEXT NOT NULL,
+      recorded_at TEXT NOT NULL
+    );
+    INSERT INTO consents_new (id, user_id, consent_type, status, text_version, language, recorded_at)
+      SELECT id, user_id, consent_type, status, text_version, language, recorded_at FROM consents;
+    DROP TABLE consents;
+    ALTER TABLE consents_new RENAME TO consents;
+    CREATE INDEX consents_user ON consents(user_id);
+  `,
 ];
 
 export function openDb(path) {
@@ -162,15 +195,21 @@ export function openDb(path) {
 export function migrate(db) {
   const current = db.prepare('PRAGMA user_version').get().user_version;
   for (let version = current; version < MIGRATIONS.length; version += 1) {
+    // Пересборка таблиц: внешние ключи выключаются до транзакции (PRAGMA внутри транзакции не действует).
+    const fkOff = MIGRATIONS[version].trimStart().startsWith('-- fk-off');
+    if (fkOff) db.exec('PRAGMA foreign_keys = OFF');
     db.exec('BEGIN');
     try {
       db.exec(MIGRATIONS[version]);
       db.exec(`PRAGMA user_version = ${version + 1}`);
+      if (fkOff && db.prepare('PRAGMA foreign_key_check').all().length) throw new Error('migration_fk_violation');
       db.exec('COMMIT');
     } catch (error) {
       db.exec('ROLLBACK');
+      if (fkOff) db.exec('PRAGMA foreign_keys = ON');
       throw error;
     }
+    if (fkOff) db.exec('PRAGMA foreign_keys = ON');
   }
 }
 
