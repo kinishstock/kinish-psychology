@@ -1,12 +1,14 @@
+import { markSvg } from '../brand-mark.js';
 // Публичный сайт: главная, услуги, курсы, упражнения, материалы, контакты, регистрация.
 // Все видимые тексты идут через t() и tl() из js/i18n; данные курсов и услуг — через data-text с откатом на data.js.
-import { COURSES, EXERCISES, ARTICLES, SERVICES, ABOUT_STATS, ADVANTAGES, SPEAKER, FAQ } from '../data.js';
-import { esc, money, emptyState, demoBanner, pageHead, field, toast, statCard } from '../ui.js';
+import { bioFor } from '../about-bio.js';
+import { DIRECTION_IDS, DIRECTION_TEXTS } from '../directions.js';
+import { COURSES, PROGRAMS, TELEGRAM_COURSE_URL, EXERCISES, ARTICLES, SERVICES, ADVANTAGES } from '../data.js';
+import { esc, money, emptyState, pageHead, field, toast, statCard } from '../ui.js';
 import { go } from '../router.js';
 import { courseProgressPercent } from '../demo.js';
 import { progressSnapshot, saveExerciseResult } from '../progress-client.js';
 import { validateContact } from '../validation.js';
-import { slotsHtml, bindSlots } from '../booking.js';
 import { checkinHtml, bindCheckin } from '../checkin.js';
 import { buildIntakePayload, sendIntake } from '../intake-client.js';
 import { requestPasswordReset, confirmPasswordReset } from '../auth-client.js';
@@ -14,12 +16,12 @@ import { scorePhq9, PHQ9_SOURCE, PHQ9_ITEM_COUNT } from '../phq9.js';
 import { t, tl, contentList, getLang } from '../i18n/index.js';
 import { pickForLang } from '../news-pick.js';
 import {
-  courseTitle, courseShort, courseDescription, courseLevel, exerciseTitle, exerciseDescription,
+  courseTitle, courseShort, courseDescription, courseLevel, blockTitle, blockTopics, exerciseTitle, exerciseDescription,
   serviceTitle, serviceFormat, articleTitle, moduleTitle, lessonTitle,
 } from '../i18n/data-text.js';
 
 export function renderHome() {
-  const accent = `<span class="hand-mark">${esc(t('home.accent'))}<svg class="hand-mark__line" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 16 C 60 6, 120 20, 178 11 S 262 14, 296 7"/></svg></span>`;
+  const accent = `<span class="hand-mark">${esc(t('home.accent'))}</span>`;
   return `
     <section class="hero">
       <div>
@@ -27,10 +29,9 @@ export function renderHome() {
         <h1>${t('home.title', { accent })}</h1>
         <p class="lead">${esc(t('home.lead'))}</p>
         <div class="actions">
-          <a class="btn btn--primary" href="#/contacts">${esc(t('home.book'))}</a>
-          <a class="btn" href="#/register">${esc(t('home.account'))}</a>
+          <a class="btn btn--primary" href="/contacts">${esc(t('home.book'))}</a>
+          <a class="btn" href="/register">${esc(t('home.account'))}</a>
         </div>
-        ${demoBanner(t('home.demoBanner'))}
       </div>
       ${heroArt()}
     </section>
@@ -39,7 +40,7 @@ export function renderHome() {
       <p class="eyebrow">${esc(t('home.servicesEyebrow'))}</p>
       <h2 id="h-services">${esc(t('home.servicesTitle'))}</h2>
       <div class="grid grid--3">${SERVICES.map((s, i) => serviceCard(s, i)).join('')}</div>
-      <p><a href="#/services">${esc(t('home.servicesAll'))}</a></p>
+      <p><a href="/services">${esc(t('home.servicesAll'))}</a></p>
     </section>
     <section class="section" aria-labelledby="h-ex">
       <p class="eyebrow">${esc(t('home.exEyebrow'))}</p>
@@ -47,41 +48,30 @@ export function renderHome() {
       <div class="grid grid--2">${EXERCISES.map((e, i) => exerciseCard(e, i)).join('')}</div>
     </section>
     </div>
-    <section class="section" aria-labelledby="h-steps" data-reveal>
-      <p class="spec"><span class="spec__index">01</span> ${esc(t('home.stepsSpec'))}</p>
-      <h2 id="h-steps">${esc(t('home.stepsTitle'))}</h2>
+    <section class="section" aria-label="${esc(t('home.stepsSpec'))}" data-reveal>
+      <p class="spec">${esc(t('home.stepsSpec'))}</p>
       ${flowDiagram()}
-      <div class="steps">
-        ${[1, 2, 3].map((n, i) => `<div class="step" data-reveal style="--d:${i * 120}ms"><h3>${esc(t(`steps.${n}.title`))}</h3><p>${esc(t(`steps.${n}.text`))}</p></div>`).join('')}
-      </div>
     </section>
     <section class="section" aria-labelledby="h-courses">
       <p class="eyebrow">${esc(t('home.coursesEyebrow'))}</p>
       <h2 id="h-courses">${esc(t('home.coursesTitle'))}</h2>
-      <div class="grid grid--2">${COURSES.map((c, i) => courseCard(c, i)).join('')}</div>
+      <div class="grid grid--3">${PROGRAMS.map((b, i) => programCard(b, i)).join('')}</div>
     </section>
     <section class="section" aria-labelledby="h-about" data-reveal>
       <p class="eyebrow">${esc(t('home.aboutEyebrow'))}</p>
       <h2 id="h-about">${esc(t('home.aboutTitle'))}</h2>
       <p class="lead">${esc(t('home.aboutLead'))}</p>
-      ${aboutStats()}
-      <p><a href="#/about">${esc(t('home.aboutMore'))}</a></p>
+      <p><a href="/about">${esc(t('home.aboutMore'))}</a></p>
     </section>
     <section class="section" aria-labelledby="h-art">
       <p class="eyebrow" data-reveal>${esc(t('home.articlesEyebrow'))}</p>
       <h2 id="h-art">${esc(t('home.articlesTitle'))}</h2>
       <ul class="list">${ARTICLES.map((a) => `<li class="card">${esc(articleTitle(a))} <span class="muted">${esc(t('card.readShort', { n: a.readMinutes }))}</span></li>`).join('')}</ul>
     </section>
-    <section class="section" aria-labelledby="h-checkin" data-reveal>
-      <p class="eyebrow">${esc(t('home.checkinEyebrow'))}</p>
-      <h2 id="h-checkin">${esc(t('home.checkinTitle'))}</h2>
-      <p class="lead">${esc(t('home.checkinLead'))}</p>
-      ${checkinHtml()}
-    </section>
     <section class="cta" aria-labelledby="h-cta" data-reveal>
       <h2 id="h-cta">${esc(t('home.ctaTitle'))}</h2>
       <p>${esc(t('home.ctaText'))}</p>
-      <a class="btn btn--primary" href="#/register">${esc(t('home.ctaButton'))}</a>
+      <a class="btn btn--primary" href="/register">${esc(t('home.ctaButton'))}</a>
     </section>`;
 }
 
@@ -96,7 +86,7 @@ function flowDiagram() {
   }
   const nodes = centers.map((cx, i) => `
     <line class="flow__leader flow__draw" pathLength="1" x1="${cx}" y1="56" x2="${cx}" y2="34"/>
-    <text class="flow__label" x="${cx}" y="26" text-anchor="middle">${esc(t('flow.step', { n: `0${i + 1}` }))}</text>
+    <text class="flow__label" x="${cx}" y="26" text-anchor="middle">${esc(t(`steps.${i + 1}.title`))}</text>
     <circle class="flow__ring flow__draw" pathLength="1" cx="${cx}" cy="100" r="44"/>
     <text class="flow__num" x="${cx}" y="108" text-anchor="middle">0${i + 1}</text>`).join('');
   const links = centers.slice(0, -1).map((cx, i) => `
@@ -110,38 +100,35 @@ function flowDiagram() {
 
 // Декоративная иллюстрация: мягкие круги и волна, без текста. Скрыта от программ чтения экрана.
 function heroArt() {
-  return `<svg class="hero__art" viewBox="0 0 480 420" aria-hidden="true" focusable="false">
-    <circle cx="240" cy="210" r="180" style="fill:var(--accent-soft)"/>
-    <circle class="breathe" cx="200" cy="180" r="110" style="fill:var(--surface)"/>
-    <path class="wave-layer" d="M60 300 Q150 250 240 300 T420 300 L420 360 Q330 330 240 360 T60 360 Z" style="fill:var(--accent);opacity:.35"/>
-    <circle cx="330" cy="130" r="26" style="fill:var(--clay)"/>
-    <circle cx="150" cy="140" r="8" style="fill:var(--accent)"/>
-  </svg>`;
+  return markSvg('hero__art');
 }
 
 function serviceCard(service, i = 0) {
   return `<article class="card" data-reveal style="--d:${i * 120}ms"><h3>${esc(serviceTitle(service))}</h3><p class="muted">${esc(serviceFormat(service))}</p></article>`;
 }
 
+function programCard(block, i = 0) {
+  return `<article class="card" data-reveal style="--d:${i * 120}ms">
+    <h3><a href="/programs/${esc(block.id)}">${esc(blockTitle(block))}</a></h3>
+    <p><a class="btn btn--small" href="/programs/${esc(block.id)}">${esc(t('programs.open'))}</a></p>
+  </article>`;
+}
+
 function courseCard(course, i = 0) {
   return `<article class="card" data-reveal style="--d:${i * 120}ms">
-    <h3><a href="#/courses/${esc(course.id)}">${esc(courseTitle(course))}</a></h3>
+    <h3><a href="/courses/${esc(course.id)}">${esc(courseTitle(course))}</a></h3>
     <p>${esc(courseShort(course))}</p>
-    <p class="muted">${esc(courseLevel(course))} · ${esc(t('card.hours', { h: course.durationHours }))} · ${esc(t('card.demoPrice', { price: money(course.price) }))}</p>
+    <p class="muted">${money(course.price)}</p>
+    <p><a class="btn btn--small" href="/courses/${esc(course.id)}">${esc(t('programs.more'))}</a></p>
   </article>`;
 }
 
 function exerciseCard(ex, i = 0) {
   return `<article class="card" data-reveal style="--d:${i * 120}ms">
-    <h3><a href="#/exercises/${esc(ex.id)}">${esc(exerciseTitle(ex))}</a></h3>
+    <h3><a href="/exercises/${esc(ex.id)}">${esc(exerciseTitle(ex))}</a></h3>
     <p>${esc(exerciseDescription(ex))}</p>
     <p class="muted">${esc(t('card.minutes', { n: ex.minutes }))}</p>
   </article>`;
-}
-
-function aboutStats() {
-  const labels = contentList('aboutStats');
-  return `<div class="stats">${ABOUT_STATS.map((s, i) => statCard(labels[i] ?? tl(s.label), s.value)).join('')}</div>`;
 }
 
 function advantages() {
@@ -149,42 +136,50 @@ function advantages() {
   return `<div class="grid grid--2">${ADVANTAGES.map((a, i) => `<article class="card"><p class="muted">0${i + 1}</p><h3>${esc(local[i]?.title ?? tl(a.title))}</h3><p>${esc(local[i]?.text ?? tl(a.text))}</p></article>`).join('')}</div>`;
 }
 
-function speakerBlock() {
-  const local = contentList('speaker');
-  const labels = local.facts ?? [];
-  return `<div class="card speaker">
-    <h3>${esc(tl(SPEAKER.name))}</h3>
-    <p class="muted">${esc(local.role ?? tl(SPEAKER.role))}</p>
-    <div class="stats">${SPEAKER.facts.map((f, i) => statCard(labels[i] ?? tl(f.label), f.value)).join('')}</div>
-    <p class="muted">${esc(t('about.speakerNote'))}</p>
-  </div>`;
-}
-
-function faqBlock() {
-  const local = contentList('faq');
-  return `<div class="faq">${FAQ.map((item, i) => `<details><summary>${esc(local[i]?.q ?? tl(item.q))}</summary><p>${esc(local[i]?.a ?? tl(item.a))}</p></details>`).join('')}</div>`;
-}
-
 export function renderAbout() {
-  return `${pageHead(t('about.title'), t('about.lead'))}
-    ${demoBanner(t('about.banner'))}
+  const b = bioFor(getLang());
+  const renderBlock = (x) => (x.h ? `<h2>${esc(x.h)}</h2>` : x.ul ? `<ul>${x.ul.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>` : `<p class="${x.cls ?? ''}">${esc(x.p)}</p>`);
+  const introHtml = b.intro ? `<div class="prose">${b.intro.map(renderBlock).join('')}</div>` : '';
+  const topHtml = b.intro ? '' : `<div class="prose">
+      <p class="muted">${esc(b.roles)}</p>
+      <p>${esc(b.explore)}</p>
+      <p>${esc(b.problems)}</p>
+      <p>${esc(b.approach)}</p>
+    </div>`;
+  const bottomHtml = b.intro ? `<div class="prose">
+      <p class="muted">${esc(b.roles)}</p>
+      <p>${esc(b.explore)}</p>
+      <p>${esc(b.problems)}</p>
+      <p>${esc(b.approach)}</p>
+    </div>` : '';
+  return `${pageHead(t('about.title'), b.lead)}
+    <img class="about-photo" src="/img/author.jpg" width="900" height="900" alt="${esc(t('about.photoAlt'))}" loading="lazy">
+    ${introHtml}${topHtml}
+    <section class="section grid grid--2" data-reveal>
+      <article class="card"><h2>${esc(b.titles.path)}</h2><p>${esc(b.path)}</p></article>
+      <article class="card"><h2>${esc(b.titles.position)}</h2><p>${esc(b.faith)}</p><p>${esc(b.against)}</p></article>
+    </section>
+    ${b.intro ? '' : `<div class="prose">${b.background ? `<p>${esc(b.background)}</p>` : ''}${b.education ? `<p class="muted">${esc(b.education)}</p>` : ''}</div>`}
+    <section class="section" data-reveal><div class="card"><h2>${esc(b.titles.advice)}</h2><p>${esc(b.frequency)}</p></div></section>
+    ${bottomHtml}
+`;
+}
+
+// Страница одного направления: что это, что изучает, как применяется. Тексты — в js/directions.js.
+export function renderDirection({ id }) {
+  const lang = getLang();
+  const texts = DIRECTION_TEXTS[lang] ?? DIRECTION_TEXTS.ru;
+  const idx = DIRECTION_IDS.indexOf(id);
+  if (idx < 0) return `${pageHead(texts.labels.notFound)}<p><a class="link-arrow" href="/about">${esc(texts.labels.back)}</a></p>`;
+  const item = texts.items[idx];
+  const name = bioFor(lang).studies[idx];
+  return `${pageHead(name)}
     <div class="prose">
-      <p>${esc(t('about.p1'))}</p>
-      <p>${esc(t('about.p2'))}</p>
+      <section class="section" data-reveal><h2>${esc(texts.labels.what)}</h2><p>${esc(item.what)}</p></section>
+      <section class="section" data-reveal><h2>${esc(texts.labels.studies)}</h2><p>${esc(item.studies)}</p></section>
+      <section class="section" data-reveal><h2>${esc(texts.labels.applied)}</h2><p>${esc(item.applied)}</p></section>
     </div>
-    <section class="section" aria-labelledby="h-stats" data-reveal><h2 id="h-stats">${esc(t('about.statsTitle'))}</h2>${aboutStats()}</section>
-    <section class="section" aria-labelledby="h-adv" data-reveal><h2 id="h-adv">${esc(t('about.advTitle'))}</h2>${advantages()}</section>
-    <section class="section" aria-labelledby="h-speaker" data-reveal><h2 id="h-speaker">${esc(t('about.speakerTitle'))}</h2>${speakerBlock()}</section>
-    <section class="section" aria-labelledby="h-cred" data-reveal><h2 id="h-cred">${esc(t('about.credTitle'))}</h2><p class="muted">${esc(t('about.credText'))}</p></section>
-    <section class="section" aria-labelledby="h-faq" data-reveal><h2 id="h-faq">${esc(t('about.faqTitle'))}</h2>${faqBlock()}</section>
-    <section class="section" aria-labelledby="h-return" data-reveal><h2 id="h-return">${esc(t('about.returnTitle'))}</h2>
-      <p class="muted">${esc(t('about.returnNote'))}</p>
-      <ul class="list">
-        <li class="card"><strong>${esc(t('about.access'))}</strong> ${esc(t('about.accessText'))}</li>
-        <li class="card"><strong>${esc(t('about.refund'))}</strong> ${esc(t('about.refundText'))}</li>
-      </ul>
-      <p><a href="#/legal/offer">${esc(t('about.offer'))}</a> · <a href="#/legal/privacy">${esc(t('about.privacy'))}</a></p>
-    </section>`;
+    <p><a class="link-arrow" href="/about">${esc(texts.labels.back)}</a></p>`;
 }
 
 // Тест PHQ-9 с источниками. Ответы не сохраняются; результат показывается только на экране.
@@ -197,6 +192,12 @@ export function renderTests() {
   const func = [0, 1, 2, 3].map((v) => `<label class="option"><input type="radio" name="func" value="${v}"> ${esc(t(`tests.func${v}`))}</label>`).join('');
   // Источники свёрнуты, чтобы тест был виден сразу; ссылки и цитата остаются на странице.
   return `${pageHead(t('tests.title'), t('tests.lead'))}
+    <section class="section" aria-labelledby="h-checkin" data-reveal>
+      <p class="eyebrow">${esc(t('home.checkinEyebrow'))}</p>
+      <h2 id="h-checkin">${esc(t('home.checkinTitle'))}</h2>
+      <p class="lead">${esc(t('home.checkinLead'))}</p>
+      ${checkinHtml()}
+    </section>
     <form id="phq-form" class="form" novalidate>
       <p>${esc(t('tests.intro'))}</p>
       ${questions}
@@ -215,6 +216,7 @@ export function renderTests() {
 }
 
 export function bindTests() {
+  bindCheckin();
   const form = document.getElementById('phq-form');
   const out = document.getElementById('phq-result');
   if (!form || !out) return;
@@ -267,31 +269,52 @@ export function renderPractice() {
 
 export function renderServices() {
   return `${pageHead(t('services.title'), t('services.lead'))}
-    <div class="grid grid--3">${SERVICES.map((s, i) => `<article class="card" data-reveal style="--d:${i * 120}ms"><h3>${esc(serviceTitle(s))}</h3><p class="muted">${esc(serviceFormat(s))}</p><a class="btn" href="#/contacts">${esc(t('services.book'))}</a></article>`).join('')}</div>`;
+    <div class="grid grid--3">${SERVICES.map((s, i) => `<article class="card" data-reveal style="--d:${i * 120}ms"><h3>${esc(serviceTitle(s))}</h3><p class="muted">${esc(serviceFormat(s))}</p>${s.price ? `<p>${money(s.price)}</p>` : ''}<a class="btn" href="/contacts">${esc(t('services.book'))}</a></article>`).join('')}</div>`;
 }
 
 export function bindHome() {
-  bindCheckin();
 }
 
 export function renderCourses() {
-  return `${pageHead(t('courses.title'), t('courses.lead'))}
-    <div class="grid grid--2">${COURSES.map((c, i) => courseCard(c, i)).join('')}</div>`;
+  return `${pageHead(t('courses.title'))}
+    <div class="grid grid--3">${PROGRAMS.map((b, i) => programCard(b, i)).join('')}</div>`;
+}
+
+export function renderProgram({ id }) {
+  const block = PROGRAMS.find((b) => b.id === id);
+  if (!block) return emptyState(t('course.notFound'), t('course.notFoundText')) + `<p><a href="/courses">${esc(t('course.toCatalog'))}</a></p>`;
+  // Курс — название из блока. Ведёт в Telegram, пока ссылка не задана: название без ссылки.
+  const items = blockTopics(block).map((title) => (TELEGRAM_COURSE_URL
+    ? `<li><a href="${esc(TELEGRAM_COURSE_URL)}" target="_blank" rel="noopener">${esc(title)}</a></li>`
+    : `<li>${esc(title)}</li>`)).join('');
+  return `
+    <nav class="crumbs"><a href="/courses">${esc(t('nav.courses'))}</a> / ${esc(blockTitle(block))}</nav>
+    ${pageHead(blockTitle(block))}
+    <section class="section"><h2>${esc(t('programs.coursesTitle'))}</h2>
+      <ul class="course-list">${items}</ul>
+    </section>`;
 }
 
 export function renderCourseDetail({ id }) {
   const course = COURSES.find((c) => c.id === id);
-  if (!course) return emptyState(t('course.notFound'), t('course.notFoundText')) + `<p><a href="#/courses">${esc(t('course.toCatalog'))}</a></p>`;
+  if (!course) return emptyState(t('course.notFound'), t('course.notFoundText')) + `<p><a href="/courses">${esc(t('course.toCatalog'))}</a></p>`;
   const progress = progressSnapshot()[course.id];
   const owned = Boolean(progress?.owned);
   const percent = courseProgressPercent(course, progress);
   return `
-    <nav class="crumbs"><a href="#/courses">${esc(t('nav.courses'))}</a> / ${esc(courseTitle(course))}</nav>
+    <nav class="crumbs"><a href="/courses">${esc(t('nav.courses'))}</a> / ${esc(courseTitle(course))}</nav>
     ${pageHead(courseTitle(course), courseDescription(course))}
-    <p class="muted">${esc(courseLevel(course))} · ${esc(t('card.hours', { h: course.durationHours }))} · ${esc(t('card.demoPrice', { price: money(course.price) }))}</p>
+    <p class="muted">${money(course.price)}</p>
+    <p class="muted">${esc(t('course.videoLangs'))}</p>
+    <ul class="course-facts">
+      ${course.modules.length ? `<li>${esc(t('course.totalTime', { min: course.modules.flatMap((m) => m.lessons).reduce((sum, l) => sum + (l.minutes || 0), 0) }))}</li>` : ''}
+      <li>${esc(t('course.format'))}</li>
+      <li>${esc(t('course.refund'))}</li>
+    </ul>
+    <p class="muted">${esc(t('course.freeSoon'))}</p>
     <div class="actions">
       ${owned
-        ? `<a class="btn btn--primary" href="#/account/courses/${esc(course.id)}">${esc(t('course.open'))}</a>`
+        ? `<a class="btn btn--primary" href="/account/courses/${esc(course.id)}">${esc(t('course.open'))}</a>`
         : `<button class="btn btn--primary" id="buy-demo" type="button">${esc(t('course.buy'))}</button>`}
     </div>
     <div id="buy-note" class="note" role="status"></div>
@@ -325,9 +348,9 @@ export function renderExercises() {
 
 export function renderExerciseDetail({ id }) {
   const ex = EXERCISES.find((e) => e.id === id);
-  if (!ex) return emptyState(t('exercise.notFound')) + `<p><a href="#/exercises">${esc(t('exercise.toAll'))}</a></p>`;
+  if (!ex) return emptyState(t('exercise.notFound')) + `<p><a href="/exercises">${esc(t('exercise.toAll'))}</a></p>`;
   return `
-    <nav class="crumbs"><a href="#/exercises">${esc(t('nav.exercises'))}</a> / ${esc(exerciseTitle(ex))}</nav>
+    <nav class="crumbs"><a href="/exercises">${esc(t('nav.exercises'))}</a> / ${esc(exerciseTitle(ex))}</nav>
     ${pageHead(exerciseTitle(ex), exerciseDescription(ex))}
     <p class="muted">${esc(t('exercise.about', { n: ex.minutes }))}</p>
     <div id="wizard" class="wizard"></div>`;
@@ -396,7 +419,7 @@ export function bindExerciseDetail({ id }) {
       <p class="muted">${esc(t('wiz.saved'))}</p>
       <div class="actions">
         <button class="btn btn--primary" type="button" id="restart">${esc(t('wiz.again'))}</button>
-        <a class="btn" href="#/account/results">${esc(t('wiz.results'))}</a>
+        <a class="btn" href="/account/results">${esc(t('wiz.results'))}</a>
       </div>`;
     host.querySelector('#restart').addEventListener('click', () => {
       state.step = 0;
@@ -410,17 +433,17 @@ export function bindExerciseDetail({ id }) {
 }
 
 export function renderArticles() {
-  return `${pageHead(t('articles.title'), t('articles.lead'))}
+  return `${pageHead(t('articles.title'))}
     <ul class="list">${ARTICLES.map((a) => `<li class="card"><h3>${esc(articleTitle(a))}</h3><p class="muted">${esc(t('card.readMinutes', { n: a.readMinutes }))}</p></li>`).join('')}</ul>`;
 }
 
 export function renderContacts() {
-  return `${pageHead(t('contacts.title'), t('contacts.lead'))}
-    <div class="card"><h2>${esc(t('contacts.infoTitle'))}</h2><p>${esc(t('contacts.infoText'))}</p></div>
+  return `${pageHead(t('contacts.title'), '', 'page-head--compact')}
     <form id="contact-form" class="form" novalidate>
+      <p class="muted">${esc(t('contacts.price', { price: money(SERVICES.find((s) => s.id === 'individual').price) }))}</p>
       ${field({ id: 'name', label: t('contacts.name'), required: true })}
-      ${field({ id: 'email', label: t('contacts.email'), type: 'email', required: true })}
-      ${slotsHtml()}
+      ${field({ id: 'email', label: t('contacts.email'), type: 'email', required: true, placeholder: 'name@gmail.com' })}
+      ${field({ id: 'phone', label: t('contacts.phone'), type: 'tel', required: true, placeholder: t('contacts.phonePlaceholder') })}
       <label class="check"><input type="checkbox" id="consent"> ${esc(t('contacts.consent'))}</label>
       <p id="form-status" role="status"></p>
       <button class="btn btn--primary" type="submit">${esc(t('contacts.submit'))}</button>
@@ -430,7 +453,6 @@ export function renderContacts() {
 export function bindContacts() {
   const form = document.getElementById('contact-form');
   if (!form) return;
-  bindSlots(form);
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(form));
@@ -450,7 +472,7 @@ export function bindContacts() {
     const status = document.getElementById('form-status');
     try {
       await sendIntake(buildIntakePayload({
-        name: data.name, email: data.email, channel: 'email', preferredSlot: form.querySelector('#slot-value')?.value || '', consent: true, language: getLang(),
+        name: data.name, phone: data.phone, email: data.email, channel: 'email', consent: true, language: getLang(),
       }));
       status.textContent = t('contacts.sent');
       form.reset();
@@ -466,6 +488,14 @@ export function renderHelp() {
   return `${pageHead(t('help.title'), t('help.lead'))}
     <section class="section">
       <ul class="help-list">${rows}</ul>
+      <section class="section" data-reveal><h2>${esc(t('help.whenTitle'))}</h2>
+        <ul class="help-list">
+          <li>${esc(t('help.when1'))}</li>
+          <li>${esc(t('help.when2'))}</li>
+          <li>${esc(t('help.when3'))}</li>
+        </ul>
+        <p class="notice"><strong>${esc(t('help.whenUrgent'))}</strong></p>
+      </section>
       <p>${esc(t('help.general'))} <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a></p>
     </section>`;
 }
@@ -507,7 +537,7 @@ export async function bindNews() {
 }
 
 // Восстановление пароля: запрос письма и установка нового пароля по ссылке из письма.
-// Токен приходит во фрагменте (#/reset/<токен>), в запросы к серверу попадает только в теле POST.
+// Токен приходит во фрагменте (/reset/<токен>), в запросы к серверу попадает только в теле POST.
 export function renderResetRequest() {
   return `${pageHead(t('reset.title'), t('reset.lead'))}
     <form id="reset-request-form" class="form" novalidate>
@@ -562,4 +592,12 @@ export function bindResetConfirm(params = {}) {
       status.textContent = t('reset.failed');
     }
   });
+}
+
+// Отдельная страница со списком направлений; со страницы «О нас» не ссылается.
+export function renderDirections() {
+  const lang = getLang();
+  const b = bioFor(lang);
+  const items = b.studies.map((x, i) => `<li><a href="/directions/${DIRECTION_IDS[i]}">${esc(x)}</a></li>`).join('');
+  return `${pageHead(b.titles.studies)}<ul class="chips chips--page">${items}</ul>`;
 }

@@ -24,6 +24,7 @@ example.com {
 	# Сайт — статические файлы из production-сборки (node scripts/build-site.mjs).
 	handle {
 		root * /srv/kinish/site
+		try_files {path} /index.html
 		file_server
 	}
 

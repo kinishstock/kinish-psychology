@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { esc, pageHead, emptyState, field, statCard, demoBanner } from '../js/ui.js';
+import { esc, pageHead, emptyState, field, statCard } from '../js/ui.js';
 
 const PAYLOAD = '<img src=x onerror="alert(1)"><script>alert(2)</script>\'"&';
 
@@ -17,7 +17,6 @@ test('общие блоки интерфейса не выводят польз�
   assert.equal(hasRawTag(pageHead(PAYLOAD, PAYLOAD)), false);
   assert.equal(hasRawTag(emptyState(PAYLOAD, PAYLOAD)), false);
   assert.equal(hasRawTag(statCard(PAYLOAD, PAYLOAD, PAYLOAD)), false);
-  assert.equal(hasRawTag(demoBanner(PAYLOAD)), false);
 });
 
 test('поля формы экранируют значение, подпись и подсказку', () => {

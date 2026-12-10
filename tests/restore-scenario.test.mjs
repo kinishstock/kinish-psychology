@@ -178,7 +178,7 @@ test('хранение: остаются последние копии, чужи
     writeFileSync(join(backups, 'notes.txt'), 'не копия');
     pruneBackups(backups, 2);
     const left = readdirSync(backups).sort();
-    assert.deepEqual(left, ['kinish-20260102-000000.db.enc', 'kinish-20260103-000000.db.enc', 'notes.txt']);
+    assert.deepEqual(left, ['kinish-20260102-000000-000.db.enc', 'kinish-20260103-000000-000.db.enc', 'notes.txt']);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

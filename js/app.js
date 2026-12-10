@@ -1,6 +1,7 @@
+import { markSvg } from './brand-mark.js';
 // Точка входа: таблица маршрутов, оболочки (публичная / кабинет клиента / команда) и проверка демо-доступа.
-import { route, resolve, currentHash, onRouteChange, go } from './router.js';
-import { esc, emptyState, toast } from './ui.js';
+import { route, resolve, currentHash, onRouteChange, go, migrateHash, interceptLinks } from './router.js';
+import { esc, emptyState, toast, urgentHtml } from './ui.js';
 import { currentUser, loadSession } from './auth-client.js';
 import { hydrateProgress } from './progress-client.js';
 import * as auth from './pages/auth.js';
@@ -14,16 +15,15 @@ import { draftFor, fillTokens } from './legal-content.js';
 import * as acc from './pages/account.js';
 
 const PUBLIC_NAV_KEYS = [
-  ['#/', 'nav.home'], ['#/about', 'nav.about'], ['#/services', 'nav.services'], ['#/courses', 'nav.courses'],
-  ['#/exercises', 'nav.exercises'], ['#/articles', 'nav.articles'], ['#/news', 'news.nav'], ['#/contacts', 'nav.contacts'],
+  ['/courses', 'nav.courses'], ['/services', 'nav.services'], ['/about', 'nav.about'], ['/contacts', 'nav.contacts'],
 ];
 const publicNav = () => PUBLIC_NAV_KEYS.map(([href, key]) => [href, t(key)]);
 
 const ACCOUNT_NAV = [
-  ['#/account', 'nav.account.home'], ['#/account/profile', 'nav.account.profile'], ['#/account/courses', 'nav.account.courses'],
-  ['#/account/catalog', 'nav.account.catalog'], ['#/account/progress', 'nav.account.progress'], ['#/account/tasks', 'nav.account.tasks'],
-  ['#/account/results', 'nav.account.results'], ['#/account/consultations', 'nav.account.consultations'],
-  ['#/account/purchases', 'nav.account.purchases'], ['#/account/settings', 'nav.account.settings'],
+  ['/account', 'nav.account.home'], ['/account/profile', 'nav.account.profile'], ['/account/courses', 'nav.account.courses'],
+  ['/account/catalog', 'nav.account.catalog'], ['/account/progress', 'nav.account.progress'], ['/account/tasks', 'nav.account.tasks'],
+  ['/account/results', 'nav.account.results'], ['/account/consultations', 'nav.account.consultations'],
+  ['/account/purchases', 'nav.account.purchases'], ['/account/settings', 'nav.account.settings'],
 ];
 
 const LEGAL_KEYS = { privacy: 'legal.privacy', offer: 'legal.offer', consent: 'legal.consent', refund: 'legal.refund' };
@@ -35,13 +35,15 @@ const add = (pattern, area, section, render, bind) => route(pattern, { area, sec
 
 add('/', 'public', null, pub.renderHome, pub.bindHome);
 add('/about', 'public', null, pub.renderAbout);
+add('/directions/:id', 'public', null, pub.renderDirection);
 add('/services', 'public', null, pub.renderServices);
 add('/courses', 'public', null, pub.renderCourses);
+add('/programs/:id', 'public', null, pub.renderProgram);
 add('/courses/:id', 'public', null, pub.renderCourseDetail, pub.bindCourseDetail);
 add('/exercises', 'public', null, pub.renderExercises);
 add('/exercises/:id', 'public', null, pub.renderExerciseDetail, pub.bindExerciseDetail);
 add('/articles', 'public', null, pub.renderArticles);
-add('/news', 'public', null, pub.renderNews, pub.bindNews);
+add('/directions', 'public', null, pub.renderDirections);
 add('/contacts', 'public', null, pub.renderContacts, pub.bindContacts);
 add('/practice', 'public', null, pub.renderPractice);
 add('/tests', 'public', null, pub.renderTests, pub.bindTests);
@@ -87,15 +89,15 @@ function langSwitch() {
 
 function publicShell(main) {
   const link = ([href, label]) => `<li><a href="${href}">${label}</a></li>`;
-  const about = [["#/", t('nav.home')], ["#/about", t('nav.about')], ["#/practice", t('practice.nav')], ["#/news", t('news.nav')], ["#/contacts", t('nav.contacts')], currentUser() ? ["#/account", t('auth.navAccount')] : ["#/login", t('auth.navLogin')]];
-  const services = [["#/services", t('nav.services')], ["#/courses", t('nav.courses')], ["#/exercises", t('nav.exercises')], ["#/articles", t('nav.articles')]];
-  const help = [["#/tests", t('tests.nav')], ["#/help", t('help.title')]];
-  const legal = Object.entries(LEGAL_KEYS).map(([k, key]) => [`#/legal/${k}`, t(key)]);
+  const about = [["/", t('nav.home')], ["/about", t('nav.about')], ["/practice", t('practice.nav')], ["/contacts", t('nav.contacts')], currentUser() ? ["/account", t('auth.navAccount')] : ["/login", t('auth.navLogin')]];
+  const services = [["/services", t('nav.services')], ["/courses", t('nav.courses')], ["/exercises", t('nav.exercises')], ["/articles", t('nav.articles')]];
+  const help = [["/tests", t('tests.nav')], ["/help", t('help.title')]];
+  const legal = Object.entries(LEGAL_KEYS).map(([k, key]) => [`/legal/${k}`, t(key)]);
   const group = (id, items) => `<nav class="footer-group" aria-label="${t(id)}"><h2>${t(id)}</h2><ul>${items.map(link).join('')}</ul></nav>`;
   return `
     <a class="skip" href="#main">${t('a11y.skip')}</a>
     <header class="site-header">
-      <a class="brand" href="#/">Dr. Kinish</a>
+      <a class="brand" href="/">${markSvg('brand__mark')}<span>Dr. Kinish</span></a>
       <div class="header-actions">
         ${quickExitHtml()}
         <button class="btn btn--small menu-toggle" type="button" data-menu aria-expanded="false" aria-controls="site-panel">${t('a11y.menu')}</button>
@@ -104,23 +106,21 @@ function publicShell(main) {
         <nav class="nav" aria-label="${t('a11y.mainNav')}">${publicNav().map(([h, label]) => `<a href="${h}">${label}</a>`).join('')}</nav>
         <div class="header-tools">
           ${assistantButtonHtml()}
-          <a class="btn btn--small btn--primary" href="#/contacts">${t('header.book')}</a>
+          <a class="btn btn--small btn--primary" href="/contacts">${t('header.book')}</a>
           ${langSwitch()}
         </div>
       </div>
     </header>
     <main id="main" tabindex="-1">${main}</main>
     <footer class="site-footer">
+      ${socialBlockHtml()}
+      ${location.pathname.startsWith('/help') ? '' : `<p class="notice"><strong>${t('footer.urgentTitle')}</strong> ${urgentHtml()}</p>`}
       <div class="footer-groups">
         ${group('footer.groupAbout', about)}
         ${group('footer.groupServices', services)}
         ${group('footer.groupHelp', help)}
         ${group('footer.groupLegal', legal)}
       </div>
-      <p class="notice"><strong>${t('footer.urgentTitle')}</strong> ${t('footer.urgentText')} <a href="#/help">${t('help.title')}</a></p>
-      <p class="muted">${t('footer.disclaimer')}</p>
-      ${socialBlockHtml()}
-      <p class="muted">Dr. Kinish · ${t('currency.note')}</p>
       <p>${quickExitHtml()}</p>
     </footer>`;
 }
@@ -129,9 +129,9 @@ function cabinetShell(navHtml, main, title) {
   return `
     <a class="skip" href="#main">${t('a11y.skip')}</a>
     <header class="site-header site-header--cabinet">
-      <a class="brand" href="#/">Dr. Kinish</a>
+      <a class="brand" href="/">${markSvg('brand__mark')}<span>Dr. Kinish</span></a>
       <span class="cabinet-title">${esc(title)}</span>
-      <a href="#/">${t('shell.toSite')}</a>
+      <a href="/">${t('shell.toSite')}</a>
     </header>
     <div class="layout">
       <aside class="sidebar">${navHtml}</aside>
@@ -150,7 +150,7 @@ function gate(title, text, href, label) {
 function guardAndRender(hit) {
   const { area } = hit.handler;
   if (area === 'account' && !currentUser()) {
-    return { area, html: gate(t('auth.gateTitle'), t('auth.gateText'), '#/login', t('auth.gateLogin')) };
+    return { area, html: gate(t('auth.gateTitle'), t('auth.gateText'), '/login', t('auth.gateLogin')) };
   }
   return { area };
 }
@@ -162,7 +162,7 @@ function paintRoute() {
 
   applyDocumentLang();
   if (!hit) {
-    app.innerHTML = publicShell(emptyState(t('page.notFoundTitle'), t('page.notFoundText')) + `<p><a href="#/">${t('page.toHome')}</a></p>`);
+    app.innerHTML = publicShell(emptyState(t('page.notFoundTitle'), t('page.notFoundText')) + `<p><a href="/">${t('page.toHome')}</a></p>`);
     bindLangSwitch();
     return;
   }
@@ -183,8 +183,10 @@ function paintRoute() {
   if (gateBind) gateBind(params);
   const pageTitle = titleFor(path);
   document.title = pageTitle ? `${pageTitle} · Dr. Kinish` : 'Dr. Kinish';
+  document.getElementById('canonical')?.setAttribute('href', location.origin + location.pathname);
   // Каждая страница получает своё описание (или общее), чтобы не оставалось описание прошлой страницы.
   const metaKey = META_KEYS[path] ?? 'meta.home';
+  document.querySelector('meta[name="keywords"]')?.setAttribute('content', t('meta.keywords'));
   for (const sel of ['meta[name="description"]', 'meta[property="og:description"]']) {
     const el = document.querySelector(sel);
     if (el) el.content = t(metaKey);
@@ -206,7 +208,7 @@ document.addEventListener('click', (event) => {
 function bindLangSwitch() {
   $('#lang')?.addEventListener('change', (event) => {
     setLang(event.target.value);
-    go(window.location.hash || '#/');
+    go(window.location.pathname + window.location.search);
   });
 }
 
@@ -222,7 +224,10 @@ function renderRoute() {
   withPageTransition(paintRoute);
 }
 
+migrateHash();
+interceptLinks();
 onRouteChange(renderRoute);
+
 loadSession().then(hydrateProgress).catch(() => {}).finally(renderRoute);
 initDepth();
 initAssistant();
@@ -230,5 +235,5 @@ initQuickExit();
 
 // Офлайн-кэш оболочки. Ошибки регистрации не мешают работе сайта.
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch((error) => console.warn('SW не зарегистрирован:', error));
+  navigator.serviceWorker.register('/sw.js').catch((error) => console.warn('SW не зарегистрирован:', error));
 }

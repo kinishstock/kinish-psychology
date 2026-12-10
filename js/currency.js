@@ -1,9 +1,9 @@
-// Валюта привязана к языку: выбрал язык — получил его валюту. Цены в данных хранятся в рублях.
-// Курсы демонстрационные, не биржевые.
+// Валюта привязана к языку: выбрал язык — получил его валюту. Цены в данных хранятся в евро (базовая валюта).
+// Курсы официальные (снимок), см. js/rates.js.
 import { getLang, currentLocale } from './i18n/index.js';
+import { RATES_SNAPSHOT } from './rates.js';
 
-// Сколько рублей стоит одна единица валюты (демо-курсы).
-export const RUB_PER_UNIT = { RUB: 1, USD: 90, EUR: 98, UAH: 2.2, CNY: 12.5, BRL: 16 };
+export const UNITS_PER_EUR = Object.fromEntries(Object.entries(RATES_SNAPSHOT).map(([code, r]) => [code, r.per]));
 
 // Валюта каждого языка. Для английского — доллар, для испанского и французского — евро, для португальского — бразильский реал.
 export const CURRENCY_BY_LANG = { ru: 'RUB', uk: 'UAH', en: 'USD', zh: 'CNY', es: 'EUR', fr: 'EUR', pt: 'BRL' };
@@ -12,17 +12,17 @@ export function getCurrency() {
   return CURRENCY_BY_LANG[getLang()] ?? 'USD';
 }
 
-export function convertRub(rub, code = getCurrency()) {
-  return rub / RUB_PER_UNIT[code];
+export function convertEur(eur, code = getCurrency()) {
+  return eur * UNITS_PER_EUR[code];
 }
 
-// Форматирует сумму в рублях как деньги валюты текущего языка.
-export function formatMoney(rub, code = getCurrency()) {
-  const value = convertRub(rub, code);
+// Форматирует сумму в евро как деньги валюты текущего языка.
+export function formatMoney(eur, code = getCurrency()) {
+  const value = convertEur(eur, code);
   return new Intl.NumberFormat(currentLocale(), {
     style: 'currency',
     currency: code,
     numberingSystem: 'latn',
-    maximumFractionDigits: value < 100 ? 2 : 0,
+    maximumFractionDigits: 0,
   }).format(value);
 }

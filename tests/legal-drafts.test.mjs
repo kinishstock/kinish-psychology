@@ -42,6 +42,7 @@ test('по умолчанию сведения оператора не запо�
   assert.equal(text, 'Оператор: [FILL IN: operatorName], [FILL IN: retention.requests]');
   for (const [key, value] of Object.entries(LEGAL_CONFIG)) {
     if (typeof value === 'object' && value) for (const v of Object.values(value)) assert.equal(v, null, key);
+    else if (key === 'cancelWindow') assert.equal(value, 10, key); // решение владельца: 10 минут после начала
     else assert.equal(value, null, key);
   }
 });

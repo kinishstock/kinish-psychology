@@ -122,15 +122,15 @@ export default {
         "This policy covers cancellation of individual consultations and refunds for video lessons and other digital materials sold on the site. It is part of the public offer.",
       ] },
       { heading: "2. Cancelling a consultation", paragraphs: [
-        "You can cancel a confirmed consultation by writing to {contactEmail} at least {cancelWindow} before its start.",
-        "[DECISION: cancellation window and whether a late cancellation is charged, to be decided by the owner and checked by a lawyer.]",
+        "You can cancel a confirmed consultation by writing to {contactEmail} within the first {cancelWindow} minutes after it starts.",
+        "After this period, cancellation and refund do not apply.",
         "If the specialist cancels, the booking is marked as cancelled in your account and you may rebook.",
       ] },
       { heading: "3. Refund of a consultation", paragraphs: [
-        "[DECISION: refund rule for a consultation paid in advance: full refund, partial refund or none, and the conditions for each. {refundRule}]",
+        "A refund for a consultation paid in advance is available within the first {cancelWindow} minutes after it starts.",
       ] },
       { heading: "4. Digital materials", paragraphs: [
-        "Access to a video lesson opens immediately after payment. If you agree to immediate delivery, the statutory right of withdrawal for digital content may end when access starts. [DECISION: whether to offer refunds for digital materials when no withdrawal right applies, and on what conditions. Requires lawyer review for each market.]",
+        "Access to a video lesson opens immediately after payment. If you agree to immediate delivery, the statutory right of withdrawal for digital content may end when access starts. A refund for a video lesson is available within 14 days after payment if you have watched no more than 1 hour of the purchased content.",
         "Free materials are not refundable because nothing is paid.",
       ] },
       { heading: "5. Payment errors", paragraphs: [
@@ -138,7 +138,7 @@ export default {
       ] },
       { heading: "6. How to request a refund or cancellation", paragraphs: [
         "Write to {contactEmail} with the email of your account and the name of the booking or material. Do not send card numbers or passwords.",
-        "We confirm receipt of the request and the decision in writing. [DECISION: response time, to be set by the owner.]",
+        "We confirm receipt of the request and the decision in writing.",
       ] },
       { heading: "7. Changes", paragraphs: [
         "This policy may change. The version in force at the time of purchase applies to that purchase.",

@@ -12,7 +12,8 @@ import { checkNotesKey } from '../server/notes-guard.mjs';
 
 const config = loadConfig();
 const dir = process.env.BACKUP_DIR || join(config.dbPath, '..', 'backups');
-const source = process.argv[2] || latestBackup(dir)?.path;
+// Пустой аргумент (например, пустая переменная в оболочке) не должен молча выбрать последнюю копию.
+const source = process.argv.length > 2 ? process.argv[2] : latestBackup(dir)?.path;
 const log = (message, extra = {}) => ({ ts: new Date().toISOString(), message, ...extra });
 
 if (!source) {

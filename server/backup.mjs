@@ -2,7 +2,7 @@
 // Копия содержит персональные данные даже при зашифрованных полях, поэтому файл шифруется целиком (AES-256-GCM).
 // Ключ копий отдельный от ключа заметок: потеря одного не должна раскрывать другое. Ключ хранится вне репозитория.
 import { DatabaseSync } from 'node:sqlite';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { basename, dirname, join } from 'node:path';
 import { SCHEMA_VERSION } from './db.mjs';
@@ -13,7 +13,8 @@ const MAGIC = Buffer.from('KPBK1');
 const BACKUP_PATTERN = /^kinish-.*\.db(\.enc)?$/;
 
 function stamp(date) {
-  return date.toISOString().replace(/[-:]/g, '').replace(/\..+/, '').replace('T', '-');
+  // Миллисекунды в имени: две копии в одну секунду не должны конфликтовать (backup_exists).
+  return date.toISOString().replace(/[-:]/g, '').replace('T', '-').replace('.', '-').replace('Z', '');
 }
 
 // Ключ копий: 32 байта в base64, файл с правами 600 (как ключ заметок).

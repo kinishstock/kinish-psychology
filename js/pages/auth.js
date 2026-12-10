@@ -38,8 +38,8 @@ export function renderLogin() {
       <p id="form-status" role="alert"></p>
       <button class="btn btn--primary" type="submit">${esc(t('auth.loginSubmit'))}</button>
     </form>
-    <p class="muted"><a href="#/reset">${esc(t('auth.forgot'))}</a></p>
-    <p class="muted">${esc(t('auth.toRegister'))} <a href="#/register">${esc(t('auth.registerSubmit'))}</a></p>`;
+    <p class="muted"><a href="/reset">${esc(t('auth.forgot'))}</a></p>
+    <p class="muted">${esc(t('auth.toRegister'))} <a href="/register">${esc(t('auth.registerSubmit'))}</a></p>`;
 }
 
 export function bindLogin() {
@@ -58,7 +58,7 @@ export function bindLogin() {
       await hydrateProgress();
       form.password.value = '';
       toast(t('auth.loggedIn'));
-      go('#/account');
+      go('/account');
     } catch (error) {
       form.password.value = '';
       document.getElementById('form-status').textContent = authErrorText(error.code);
@@ -96,7 +96,7 @@ export function bindRegister() {
       await hydrateProgress();
       form.reset();
       toast(t('auth.registerDone'));
-      go('#/account');
+      go('/account');
     } catch (error) {
       document.getElementById('form-status').textContent = authErrorText(error.code);
     }
@@ -107,7 +107,7 @@ export async function signOut() {
   await logout();
   clearProgress();
   toast(t('auth.loggedOut'));
-  go('#/');
+  go('/');
 }
 
 export function gateLogin() {

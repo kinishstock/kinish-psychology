@@ -1,7 +1,7 @@
 // Офлайн-кэш демо: оболочка сайта открывается без сети. Сначала сеть, при ошибке — кэш.
 // Внешние шрифты и сторонние запросы не кэшируются.
-const CACHE = 'kp-demo-v2';
-const SHELL = ['./', './index.html', './css/styles.css', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'kp-demo-v64'; // при смене js/данных поднимать номер: иначе браузер отдаёт старые файлы
+const SHELL = ['/', '/index.html', '/css/styles.css', '/manifest.webmanifest', '/img/dr-kinish-logo.png', '/img/dr-kinish-icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));

@@ -122,15 +122,15 @@ export default {
         "Esta política abrange o cancelamento de consultas individuais e os reembolsos de videoaulas e outros materiais digitais vendidos no site. Faz parte da oferta pública.",
       ] },
       { heading: "2. Cancelamento de uma consulta", paragraphs: [
-        "Pode cancelar uma consulta confirmada escrevendo para {contactEmail} no mínimo {cancelWindow} antes do início.",
-        "[DECISION: prazo de cancelamento e se é cobrado cancelamento tardio, a decidir pelo proprietário e a verificar por advogado.]",
+        "Pode cancelar uma consulta confirmada escrevendo para {contactEmail} nos primeiros {cancelWindow} minutos após o início.",
+        "Após este prazo, não se aplicam o cancelamento nem o reembolso.",
         "Se for o especialista a cancelar, a marcação fica como «cancelada» na sua conta e pode marcar novamente.",
       ] },
       { heading: "3. Reembolso de uma consulta", paragraphs: [
-        "[DECISION: regra de reembolso de uma consulta paga antecipadamente: reembolso total, parcial ou nenhum, e condições de cada caso. {refundRule}]",
+        "O reembolso de uma consulta paga antecipadamente é possível nos primeiros {cancelWindow} minutos após o início.",
       ] },
       { heading: "4. Materiais digitais", paragraphs: [
-        "O acesso a uma videoaula abre imediatamente após o pagamento. Se aceitar a entrega imediata, o direito legal de desistência sobre conteúdo digital pode terminar quando o acesso começa. [DECISION: se oferecer reembolso de materiais digitais quando não existe direito de desistência, e em que condições. Cada mercado exige revisão jurídica.]",
+        "O acesso a uma videoaula abre imediatamente após o pagamento. Se aceitar a entrega imediata, o direito legal de desistência sobre conteúdo digital pode terminar quando o acesso começa. O reembolso de uma videoaula é possível em até 14 dias após o pagamento, se você não tiver assistido a mais de 1 hora do conteúdo comprado.",
         "Os materiais gratuitos não são reembolsáveis, porque nada foi pago.",
       ] },
       { heading: "5. Erros de pagamento", paragraphs: [
@@ -138,7 +138,7 @@ export default {
       ] },
       { heading: "6. Como pedir um reembolso ou cancelamento", paragraphs: [
         "Escreva para {contactEmail} com o e-mail da sua conta e o nome da marcação ou do material. Não envie números de cartão nem palavras-passe.",
-        "Confirmamos por escrito a receção do pedido e a decisão. [DECISION: prazo de resposta, a definir pelo proprietário.]",
+        "Confirmamos por escrito a receção do pedido e a decisão.",
       ] },
       { heading: "7. Alterações", paragraphs: [
         "Esta política pode mudar. Às compras aplica-se a versão em vigor no momento da compra.",

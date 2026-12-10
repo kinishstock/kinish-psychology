@@ -1,12 +1,11 @@
 // Выбор времени для записи. Слоты строятся от демо-даты, в календарь ничего не сохраняется и не отправляется.
-import { TODAY } from './data.js';
 import { esc } from './ui.js';
 import { t, currentLocale } from './i18n/index.js';
 
 const HOURS = [10, 12, 14, 16, 18];
 
-// Возвращает слоты на ближайшие дни. Воскресенье — выходной, в нём слотов нет.
-export function buildSlots(from = TODAY, days = 5) {
+// Возвращает слоты на ближайшие дни от сегодняшней даты. Воскресенье — выходной, в нём слотов нет.
+export function buildSlots(from = new Date(), days = 5) {
   const slots = [];
   for (let offset = 1; offset <= days; offset += 1) {
     const day = new Date(from);

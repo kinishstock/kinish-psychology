@@ -56,15 +56,15 @@ test('клиент не повышает себе роль и не меняет 
 test('клиент не управляет продуктами, доступами и заявками', async () => {
   const cookie = alice.cookie;
   assert.equal((await api(srv, 'POST', '/api/admin/products', { cookie, body: { id: 'evil-course', type: 'video_lesson', title: 'x', price: 0 } })).status, 403);
-  assert.equal((await api(srv, 'PATCH', '/api/admin/products/calm-body', { cookie, body: { price: 0, published: true } })).status, 403);
-  assert.equal((await api(srv, 'POST', '/api/admin/access', { cookie, body: { userId: alice.id, productId: 'calm-body' } })).status, 403);
+  assert.equal((await api(srv, 'PATCH', '/api/admin/products/inner-value', { cookie, body: { price: 0, published: true } })).status, 403);
+  assert.equal((await api(srv, 'POST', '/api/admin/access', { cookie, body: { userId: alice.id, productId: 'inner-value' } })).status, 403);
   assert.equal((await api(srv, 'GET', '/api/admin/contact-requests', { cookie })).status, 403);
   assert.equal((await api(srv, 'DELETE', `/api/admin/customers/${bob.id}`, { cookie, body: { confirm: 'DELETE' } })).status, 403);
 });
 
 test('платный курс нельзя открыть через бесплатный маршрут или прогресс', async () => {
-  assert.equal((await api(srv, 'POST', '/api/products/calm-body/claim-free', { cookie: alice.cookie })).status, 403);
-  assert.equal((await api(srv, 'POST', '/api/me/progress/calm-body/lessons/l1', { cookie: alice.cookie, body: { done: true } })).status, 403);
+  assert.equal((await api(srv, 'POST', '/api/products/inner-value/claim-free', { cookie: alice.cookie })).status, 403);
+  assert.equal((await api(srv, 'POST', '/api/me/progress/inner-value/lessons/l1', { cookie: alice.cookie, body: { done: true } })).status, 403);
 });
 
 test('ответ сервера на попытку с чужим id в пути не раскрывает существование записи', async () => {

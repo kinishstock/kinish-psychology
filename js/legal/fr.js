@@ -122,15 +122,15 @@ export default {
         "Cette politique concerne l’annulation des consultations individuelles et les remboursements des vidéos pédagogiques et autres contenus numériques vendus sur le site. Elle fait partie de l’offre publique.",
       ] },
       { heading: "2. Annulation d’une consultation", paragraphs: [
-        "Vous pouvez annuler une consultation confirmée en écrivant à {contactEmail} au plus tard {cancelWindow} avant son début.",
-        "[DECISION: délai d’annulation et facturation éventuelle d’une annulation tardive, à décider par le propriétaire et à vérifier par un juriste.]",
+        "Vous pouvez annuler une consultation confirmée en écrivant à {contactEmail} dans les {cancelWindow} premières minutes suivant son début.",
+        "Passé ce délai, l’annulation et le remboursement ne s’appliquent pas.",
         "Si c’est le praticien qui annule, la réservation passe au statut « annulée » dans votre espace et vous pouvez reprendre rendez-vous.",
       ] },
       { heading: "3. Remboursement d’une consultation", paragraphs: [
-        "[DECISION: règle de remboursement d’une consultation payée à l’avance : remboursement intégral, partiel ou aucun, et conditions de chaque cas. {refundRule}]",
+        "Un remboursement pour une consultation payée à l’avance est possible dans les {cancelWindow} premières minutes suivant son début.",
       ] },
       { heading: "4. Contenus numériques", paragraphs: [
-        "L’accès à une vidéo s’ouvre immédiatement après le paiement. Si vous acceptez la fourniture immédiate, le droit de rétractation pour un contenu numérique peut prendre fin au début de l’accès. [DECISION: proposer ou non un remboursement des contenus numériques lorsque le droit de rétractation n’existe pas, et à quelles conditions. Un examen juridique est nécessaire pour chaque marché.]",
+        "L’accès à une vidéo s’ouvre immédiatement après le paiement. Si vous acceptez la fourniture immédiate, le droit de rétractation pour un contenu numérique peut prendre fin au début de l’accès. Un remboursement pour une vidéo est possible dans les 14 jours suivant le paiement, si vous n’avez pas visionné plus d’une heure du contenu acheté.",
         "Les contenus gratuits ne sont pas remboursables, puisque rien n’a été payé.",
       ] },
       { heading: "5. Erreurs de paiement", paragraphs: [
@@ -138,7 +138,7 @@ export default {
       ] },
       { heading: "6. Comment demander un remboursement ou une annulation", paragraphs: [
         "Écrivez à {contactEmail} en indiquant l’e-mail de votre compte et le nom de la réservation ou du contenu. N’envoyez ni numéros de carte ni mots de passe.",
-        "Nous confirmons par écrit la réception de la demande et la décision. [DECISION: délai de réponse, à fixer par le propriétaire.]",
+        "Nous confirmons par écrit la réception de la demande et la décision.",
       ] },
       { heading: "7. Modifications", paragraphs: [
         "Cette politique peut évoluer. La version en vigueur au moment de l’achat s’applique à cet achat.",

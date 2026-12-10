@@ -48,3 +48,34 @@
 | supervisoryAuthority | privacy |
 
 Всего меток [DECISION]: 9.
+
+## Соответствие меткам и вопросам (без дублей)
+
+Каждая метка и поле закрываются одним номером из [questions.md](questions.md). Ответ на номер закрывает все метки, которые к нему отнесены.
+
+| Метка или поле | Вопрос |
+|---|---|
+| privacy 4 (основания обработки) | B2 |
+| privacy 6 (передача за рубеж) | B4 |
+| offer 5 (цены, валюта, налоги) | A13, B14 |
+| offer 8 (ответственность) | B11 |
+| offer 11 (право и споры) | A18, B11 |
+| refund 2 (отмена консультации) | A8, B9 |
+| refund 3 (возврат за консультацию) | A9, B9 |
+| refund 4 (цифровые материалы) | A10, B8 |
+| refund 6 (срок ответа на запрос) | A11 |
+| operatorName, legalForm, registration, address | A1 |
+| contactEmail | A2 |
+| qualification | A3 |
+| applicableLaw | A4, B11 |
+| hosting | A5 |
+| mailProvider | A6 |
+| retention.* (все семь) | A7 |
+| cancelWindow | A8 |
+| refundRule | A9 |
+| currency | A12 |
+| minAge | A14, B13 |
+| supervisoryAuthority | B12 |
+| экстренные номера в оферте | A16 |
+
+Вне меток (решения, не связанные с полями): A15 (хранилище копий), A17 (заказы и согласия).

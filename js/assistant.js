@@ -2,7 +2,7 @@
 // Сначала контакты, затем текст или голос (микрофон только по нажатию), затем проверка записи.
 // Сохраняется только в демо-CRM в браузере после подтверждения человеком. Звонков и писем не отправляет.
 import { t, getLang } from './i18n/index.js';
-import { esc } from './ui.js';
+import { esc, urgentHtml } from './ui.js';
 import { buildIntakePayload, sendIntake } from './intake-client.js';
 import { detectCrisis, validateContact, buildContact, extractPoints, voiceLocale } from './assistant-flow.js';
 
@@ -56,15 +56,17 @@ function speakText(text) {
   globalThis.speechSynthesis.speak(utterance);
 }
 
+// Название бренда выводим тем же шрифтом, что и шапка сайта.
+const brandHtml = (text) => esc(text).replace('Dr. Kinish', '<span class="assistant__brand">Dr. Kinish</span>');
+
 function render() {
   if (!dialog) return;
   const views = { contact: contactView, channel: channelView, text: textView, voice: voiceView, review: reviewView, crisis: crisisView, done: doneView };
   dialog.innerHTML = `
     <div class="assistant__head">
-      <h2 id="assistant-title">${esc(t('assistant.title'))}</h2>
+      <h2 id="assistant-title">${brandHtml(t('assistant.title'))}</h2>
       <button type="button" class="btn btn--small" data-assistant-close>${esc(t('assistant.close'))}</button>
     </div>
-    <p class="assistant__disclosure"><strong>${esc(t('assistant.disclosure'))}</strong></p>
     ${views[state.step]()}`;
   dialog.querySelector('[data-focus]')?.focus();
 }
@@ -78,12 +80,12 @@ function contactView() {
   return `${bubble(t('assistant.contactLead'))}
     <form class="form assistant__form" data-form="contact" novalidate>
       <label class="field"><span>${esc(t('assistant.phoneLabel'))}</span>
-        <input name="phone" type="tel" autocomplete="tel" value="${esc(state.phone)}" data-focus>${err('phone')}</label>
+        <input name="phone" type="tel" autocomplete="tel" placeholder="${esc(t('contacts.phonePlaceholder'))}" value="${esc(state.phone)}" data-focus>${err('phone')}</label>
       <label class="field"><span>${esc(t('assistant.emailLabel'))}</span>
-        <input name="email" type="email" autocomplete="email" value="${esc(state.email)}">${err('email')}</label>
+        <input name="email" type="email" autocomplete="email" placeholder="name@gmail.com" value="${esc(state.email)}">${err('email')}</label>
       <label class="field"><span>${esc(t('assistant.nameLabel'))}</span>
         <input name="name" type="text" autocomplete="name" value="${esc(state.name)}"></label>
-      <label class="assistant__check"><input type="checkbox" name="consent" ${state.consent ? 'checked' : ''}> ${esc(t('assistant.consent'))}</label>
+      <label class="assistant__check"><input type="checkbox" name="consent" ${state.consent ? 'checked' : ''}> ${brandHtml(t('assistant.consent'))}</label>
       ${err('consent')}
       <div class="actions"><button class="btn btn--primary" type="submit">${esc(t('assistant.next'))}</button></div>
     </form>`;
@@ -146,7 +148,7 @@ function reviewView() {
 }
 
 function crisisView() {
-  return `${bubble(t('assistant.crisis'))}<p class="notice"><strong>${esc(t('footer.urgentText'))}</strong></p>
+  return `${bubble(t('assistant.crisis'))}<p class="notice"><strong>${urgentHtml()}</strong></p>
     <div class="actions"><button class="btn" type="button" data-restart>${esc(t('assistant.restart'))}</button></div>`;
 }
 

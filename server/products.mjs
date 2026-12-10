@@ -1,5 +1,5 @@
 // Продукты в базе. Публикация и цена меняются администратором. Заказ и доступ проверяют только опубликованные продукты.
-import { CATALOG, BASE_CURRENCY } from './catalog.mjs';
+import { CATALOG, BASE_CURRENCY, RETIRED_PRODUCTS } from './catalog.mjs';
 import { HttpError } from './security.mjs';
 
 const TYPES = ['video_lesson', 'consultation'];
@@ -14,6 +14,8 @@ export function seedProducts(db, now) {
   for (const product of CATALOG) {
     insert.run(product.id, product.type, product.title, product.price, BASE_CURRENCY, stamp, stamp);
   }
+  // Снятые с продажи курсы: не удаляем (заказы и доступы ссылаются на них), а скрываем.
+  for (const id of RETIRED_PRODUCTS) db.prepare('UPDATE products SET published = 0, updated_at = ? WHERE id = ?').run(stamp, id);
 }
 
 function dto(row) {

@@ -62,12 +62,12 @@ test('после удаления старая cookie, профиль и кар�
 
 test('клиент с заказом и согласием: клиент удаляется, заказ и согласие остаются без привязки', async () => {
   const client = await registerClient(srv, 'del-order@example.test');
-  await api(srv, 'POST', '/api/orders', { cookie: client.cookie, body: { productId: 'calm-body' } });
+  await api(srv, 'POST', '/api/orders', { cookie: client.cookie, body: { productId: 'inner-value' } });
   await api(srv, 'POST', '/api/me/consents', { cookie: client.cookie, body: { type: 'marketing', granted: true, textVersion: 'v1', language: 'uk' } });
   const res = await api(srv, 'DELETE', `/api/admin/customers/${client.id}`, { cookie: admin.cookie, body: { confirm: 'DELETE' } });
   assert.equal(res.status, 200, JSON.stringify(res.body));
   assert.equal(count('SELECT COUNT(*) AS n FROM users WHERE id = ?', client.id), 0);
-  assert.equal(count('SELECT COUNT(*) AS n FROM orders WHERE user_id IS NULL AND product_id = ?', 'calm-body') >= 1, true);
+  assert.equal(count('SELECT COUNT(*) AS n FROM orders WHERE user_id IS NULL AND product_id = ?', 'inner-value') >= 1, true);
   assert.equal(count("SELECT COUNT(*) AS n FROM consents WHERE user_id IS NULL AND consent_type = 'marketing'") >= 1, true);
   // В сохранённых записях нет ни email, ни имени клиента.
   const kept = JSON.stringify([srv.db.prepare('SELECT * FROM orders').all(), srv.db.prepare('SELECT * FROM consents').all()]);

@@ -26,10 +26,10 @@ const adminRoutes = [
   ['GET', '/api/admin/orders'],
   ['GET', '/api/admin/catalog'],
   ['POST', '/api/admin/access'],
-  ['DELETE', '/api/admin/access/{id}/calm-body'],
+  ['DELETE', '/api/admin/access/{id}/inner-value'],
   ['POST', '/api/admin/products'],
-  ['PATCH', '/api/admin/products/calm-body'],
-  ['DELETE', '/api/admin/products/calm-body'],
+  ['PATCH', '/api/admin/products/inner-value'],
+  ['DELETE', '/api/admin/products/inner-value'],
   ['GET', '/api/admin/audit'],
   ['GET', '/api/admin/contact-requests'],
   ['PATCH', '/api/admin/contact-requests/1'],
@@ -66,9 +66,9 @@ test('клиент видит только собственные записи �
 });
 
 test('клиент не может создать бесплатный доступ сам себе через admin-маршрут и получить платный без оплаты', async () => {
-  const res = await api(srv, 'POST', '/api/admin/access', { body: { userId: client.id, productId: 'calm-body' }, cookie: client.cookie });
+  const res = await api(srv, 'POST', '/api/admin/access', { body: { userId: client.id, productId: 'inner-value' }, cookie: client.cookie });
   assert.equal(res.status, 403);
-  const paid = await api(srv, 'POST', '/api/admin/access', { body: { userId: client.id, productId: 'calm-body' }, cookie: adminSession.cookie });
+  const paid = await api(srv, 'POST', '/api/admin/access', { body: { userId: client.id, productId: 'inner-value' }, cookie: adminSession.cookie });
   assert.equal(paid.status, 409);
   assert.equal(paid.body.error, 'paid_access_requires_payment');
 });

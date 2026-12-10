@@ -122,15 +122,15 @@ export default {
         "Esta política se refiere a la cancelación de consultas individuales y a los reembolsos de vídeo-lecciones y otros materiales digitales vendidos en el sitio. Forma parte de la oferta pública.",
       ] },
       { heading: "2. Cancelación de una consulta", paragraphs: [
-        "Puede cancelar una consulta confirmada escribiendo a {contactEmail} como mínimo {cancelWindow} antes de su inicio.",
-        "[DECISION: plazo de cancelación y si se cobra una cancelación tardía, a decidir por el propietario y revisar por un abogado.]",
+        "Puede cancelar una consulta confirmada escribiendo a {contactEmail} dentro de los primeros {cancelWindow} minutos desde su inicio.",
+        "Pasado este plazo, no se aplican la cancelación ni el reembolso.",
         "Si cancela el especialista, la reserva aparece como «cancelada» en su cuenta y puede volver a reservar.",
       ] },
       { heading: "3. Reembolso de una consulta", paragraphs: [
-        "[DECISION: regla de reembolso de una consulta pagada por adelantado: reembolso total, parcial o ninguno, y condiciones de cada caso. {refundRule}]",
+        "El reembolso de una consulta pagada por adelantado es posible dentro de los primeros {cancelWindow} minutos desde su inicio.",
       ] },
       { heading: "4. Materiales digitales", paragraphs: [
-        "El acceso a una vídeo-lección se abre inmediatamente después del pago. Si acepta la entrega inmediata, el derecho legal de desistimiento sobre contenido digital puede terminar al iniciarse el acceso. [DECISION: si ofrecer reembolso de materiales digitales cuando no existe derecho de desistimiento, y en qué condiciones. Cada mercado requiere revisión jurídica.]",
+        "El acceso a una vídeo-lección se abre inmediatamente después del pago. Si acepta la entrega inmediata, el derecho legal de desistimiento sobre contenido digital puede terminar al iniciarse el acceso. El reembolso de una vídeo-lección es posible dentro de los 14 días posteriores al pago, si no ha visto más de 1 hora del contenido comprado.",
         "Los materiales gratuitos no son reembolsables, porque no se ha pagado nada.",
       ] },
       { heading: "5. Errores de pago", paragraphs: [
@@ -138,7 +138,7 @@ export default {
       ] },
       { heading: "6. Cómo solicitar un reembolso o una cancelación", paragraphs: [
         "Escriba a {contactEmail} con el correo de su cuenta y el nombre de la reserva o del material. No envíe números de tarjeta ni contraseñas.",
-        "Confirmamos por escrito la recepción de la solicitud y la decisión. [DECISION: plazo de respuesta, que fija el propietario.]",
+        "Confirmamos por escrito la recepción de la solicitud y la decisión.",
       ] },
       { heading: "7. Cambios", paragraphs: [
         "Esta política puede cambiar. A cada compra se aplica la versión vigente en el momento de la compra.",

@@ -7,11 +7,11 @@ test('каталог: только опубликованные продукты
   try {
     const admin = await makeAdmin(srv, 'cat-admin@example.test');
     const before = await api(srv, 'GET', '/api/catalog');
-    assert.ok(before.body.products.some((p) => p.id === 'calm-body'));
-    await api(srv, 'PATCH', '/api/admin/products/calm-body', { cookie: admin.cookie, body: { published: false } });
+    assert.ok(before.body.products.some((p) => p.id === 'inner-value'));
+    await api(srv, 'PATCH', '/api/admin/products/inner-value', { cookie: admin.cookie, body: { published: false } });
     const after = await api(srv, 'GET', '/api/catalog');
-    assert.equal(after.body.products.some((p) => p.id === 'calm-body'), false);
-    const order = await api(srv, 'POST', '/api/orders', { cookie: (await registerClient(srv, 'cat-c@example.test')).cookie, body: { productId: 'calm-body' } });
+    assert.equal(after.body.products.some((p) => p.id === 'inner-value'), false);
+    const order = await api(srv, 'POST', '/api/orders', { cookie: (await registerClient(srv, 'cat-c@example.test')).cookie, body: { productId: 'inner-value' } });
     assert.equal(order.status, 404);
   } finally {
     await srv.close();
@@ -45,14 +45,14 @@ test('смена цены не меняет уже созданный заказ
   try {
     const admin = await makeAdmin(srv, 'price-admin@example.test');
     const client = await registerClient(srv, 'price-c@example.test');
-    const first = await api(srv, 'POST', '/api/orders', { cookie: client.cookie, body: { productId: 'patterns' } });
-    assert.equal(first.body.order.amount, 5900);
-    await api(srv, 'PATCH', '/api/admin/products/patterns', { cookie: admin.cookie, body: { price: 7900 } });
+    const first = await api(srv, 'POST', '/api/orders', { cookie: client.cookie, body: { productId: 'procrastination' } });
+    assert.equal(first.body.order.amount, 49);
+    await api(srv, 'PATCH', '/api/admin/products/procrastination', { cookie: admin.cookie, body: { price: 99 } });
     const stored = srv.db.prepare('SELECT amount FROM orders WHERE id = ?').get(first.body.order.id);
-    assert.equal(stored.amount, 5900);
+    assert.equal(stored.amount, 49);
     const other = await registerClient(srv, 'price-c2@example.test');
-    const second = await api(srv, 'POST', '/api/orders', { cookie: other.cookie, body: { productId: 'patterns' } });
-    assert.equal(second.body.order.amount, 7900);
+    const second = await api(srv, 'POST', '/api/orders', { cookie: other.cookie, body: { productId: 'procrastination' } });
+    assert.equal(second.body.order.amount, 99);
   } finally {
     await srv.close();
   }
@@ -62,9 +62,9 @@ test('платный продукт без оплаты: доступа и пр�
   const srv = await startServer();
   try {
     const client = await registerClient(srv, 'paid-c@example.test');
-    await api(srv, 'POST', '/api/orders', { cookie: client.cookie, body: { productId: 'calm-body' } });
-    assert.equal((await api(srv, 'GET', '/api/me/access/calm-body', { cookie: client.cookie })).status, 403);
-    const progress = await api(srv, 'POST', '/api/me/progress/calm-body/lessons/l1', { cookie: client.cookie, body: { done: true } });
+    await api(srv, 'POST', '/api/orders', { cookie: client.cookie, body: { productId: 'inner-value' } });
+    assert.equal((await api(srv, 'GET', '/api/me/access/inner-value', { cookie: client.cookie })).status, 403);
+    const progress = await api(srv, 'POST', '/api/me/progress/inner-value/lessons/l1', { cookie: client.cookie, body: { done: true } });
     assert.equal(progress.status, 403);
     assert.equal(srv.db.prepare('SELECT COUNT(*) AS n FROM lesson_progress').get().n, 0);
   } finally {

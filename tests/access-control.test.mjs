@@ -76,14 +76,14 @@ test('бесплатный доступ Боба не открывает дос�
 });
 
 test('платный курс не открывается ни по заказу, ни по claim', async () => {
-  const order = await api(srv, 'POST', '/api/orders', { cookie: alice.cookie, body: { productId: 'patterns' } });
+  const order = await api(srv, 'POST', '/api/orders', { cookie: alice.cookie, body: { productId: 'procrastination' } });
   assert.equal(order.status, 503);
-  assert.equal((await api(srv, 'GET', '/api/me/access/patterns', { cookie: alice.cookie })).status, 403);
-  assert.equal((await api(srv, 'POST', '/api/products/patterns/claim-free', { cookie: alice.cookie })).status, 403);
+  assert.equal((await api(srv, 'GET', '/api/me/access/procrastination', { cookie: alice.cookie })).status, 403);
+  assert.equal((await api(srv, 'POST', '/api/products/procrastination/claim-free', { cookie: alice.cookie })).status, 403);
 });
 
 test('заказ привязан к сессии, а не к id из тела запроса', async () => {
-  const res = await api(srv, 'POST', '/api/orders', { cookie: alice.cookie, body: { productId: 'calm-body', userId: bob.id } });
+  const res = await api(srv, 'POST', '/api/orders', { cookie: alice.cookie, body: { productId: 'inner-value', userId: bob.id } });
   assert.equal(res.status, 503);
   const row = srv.db.prepare('SELECT user_id FROM orders WHERE id = ?').get(res.body.order.id);
   assert.equal(row.user_id, alice.id);

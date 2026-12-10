@@ -222,27 +222,27 @@ test('бесплатный материал выдаётся, платный б�
   const free = await api(srv, 'POST', '/api/products/free-guide/claim-free', { cookie: client.cookie });
   assert.equal(free.status, 201);
   assert.equal((await api(srv, 'GET', '/api/me/access/free-guide', { cookie: client.cookie })).status, 200);
-  const paidClaim = await api(srv, 'POST', '/api/products/calm-body/claim-free', { cookie: client.cookie });
+  const paidClaim = await api(srv, 'POST', '/api/products/inner-value/claim-free', { cookie: client.cookie });
   assert.equal(paidClaim.body.error, 'not_free');
-  assert.equal((await api(srv, 'GET', '/api/me/access/calm-body', { cookie: client.cookie })).status, 403);
+  assert.equal((await api(srv, 'GET', '/api/me/access/inner-value', { cookie: client.cookie })).status, 403);
 });
 
 test('заказ платного курса: 503 без доступа, цена берётся с сервера, повтор не плодит заказы', async () => {
   const client = await registerClient(srv, 'buyer@example.test');
-  const first = await api(srv, 'POST', '/api/orders', { cookie: client.cookie, body: { productId: 'calm-body' } });
+  const first = await api(srv, 'POST', '/api/orders', { cookie: client.cookie, body: { productId: 'inner-value' } });
   assert.equal(first.status, 503);
   assert.equal(first.body.error, 'payment_unavailable');
-  assert.equal(first.body.order.amount, 4900);
+  assert.equal(first.body.order.amount, 49);
   assert.equal(first.body.order.status, 'not_paid');
-  const second = await api(srv, 'POST', '/api/orders', { cookie: client.cookie, body: { productId: 'calm-body' } });
+  const second = await api(srv, 'POST', '/api/orders', { cookie: client.cookie, body: { productId: 'inner-value' } });
   assert.equal(second.body.order.id, first.body.order.id);
-  assert.equal((await api(srv, 'GET', '/api/me/access/calm-body', { cookie: client.cookie })).status, 403);
+  assert.equal((await api(srv, 'GET', '/api/me/access/inner-value', { cookie: client.cookie })).status, 403);
 });
 
 test('заказ не принимает произвольную цену из запроса', async () => {
   const client = await registerClient(srv, 'price@example.test');
-  const res = await api(srv, 'POST', '/api/orders', { cookie: client.cookie, body: { productId: 'calm-body', price: 1 } });
-  assert.equal(res.body.order.amount, 4900);
+  const res = await api(srv, 'POST', '/api/orders', { cookie: client.cookie, body: { productId: 'inner-value', price: 1 } });
+  assert.equal(res.body.order.amount, 49);
 });
 
 test('согласия не выдаются по умолчанию, маркетинг фиксируется только по действию', async () => {

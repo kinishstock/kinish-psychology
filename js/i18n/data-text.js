@@ -1,7 +1,12 @@
 // Тексты данных на текущем языке. Сначала берём перевод из content, затем из labels (по русскому тексту), иначе оставляем как есть.
-import { content, tl } from './index.js';
+import { content, tl, getLang } from './index.js';
+import { PROGRAM_TEXT } from './programs.js';
 
-export const courseTitle = (c) => content('courses', c.id)?.title ?? tl(c.title);
+const programText = () => PROGRAM_TEXT[getLang()] ?? {};
+
+export const courseTitle = (c) => programText().courses?.[c.id] ?? content('courses', c.id)?.title ?? tl(c.title);
+export const blockTitle = (b) => programText().blocks?.[b.id]?.title ?? tl(b.title);
+export const blockTopics = (b) => programText().blocks?.[b.id]?.topics ?? b.topics.map(tl);
 export const courseShort = (c) => content('courses', c.id)?.shortDescription ?? tl(c.shortDescription);
 export const courseDescription = (c) => content('courses', c.id)?.description ?? tl(c.description);
 export const courseLevel = (c) => content('levels', c.level) ?? tl(c.level);

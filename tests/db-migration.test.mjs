@@ -16,7 +16,7 @@ test('миграция 6: заказы и согласия сохраняютс�
     for (const sql of MIGRATIONS.slice(0, 5)) old.exec(sql);
     old.exec('PRAGMA user_version = 5');
     old.prepare(`INSERT INTO users (id, email, password_hash, role, created_at, updated_at) VALUES (7, 'mig@example.test', 'x', 'client', 't', 't')`).run();
-    old.prepare(`INSERT INTO orders (id, user_id, product_id, amount, currency, payment_status, created_at) VALUES (3, 7, 'calm-body', 4900, 'RUB', 'not_paid', 't')`).run();
+    old.prepare(`INSERT INTO orders (id, user_id, product_id, amount, currency, payment_status, created_at) VALUES (3, 7, 'inner-value', 4900, 'RUB', 'not_paid', 't')`).run();
     old.prepare(`INSERT INTO consents (id, user_id, consent_type, status, text_version, language, recorded_at) VALUES (5, 7, 'marketing', 'granted', 'v1', 'uk', 't')`).run();
     old.prepare(`INSERT INTO access_grants (user_id, product_id, source, granted_at, order_id) VALUES (7, 'free-guide', 'free', 't', 3)`).run();
     old.close();

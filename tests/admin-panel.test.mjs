@@ -44,10 +44,10 @@ test('админ выдаёт бесплатный материал, клиен�
 });
 
 test('платный материал админом не выдаётся: оплаты нет', async () => {
-  const res = await api(srv, 'POST', '/api/admin/access', { cookie: admin.cookie, body: { userId: alice.id, productId: 'calm-body' } });
+  const res = await api(srv, 'POST', '/api/admin/access', { cookie: admin.cookie, body: { userId: alice.id, productId: 'inner-value' } });
   assert.equal(res.status, 409);
   assert.equal(res.body.error, 'paid_access_requires_payment');
-  assert.equal((await api(srv, 'GET', '/api/me/access/calm-body', { cookie: alice.cookie })).status, 403);
+  assert.equal((await api(srv, 'GET', '/api/me/access/inner-value', { cookie: alice.cookie })).status, 403);
 });
 
 test('консультация и несуществующий материал не выдаются как доступ', async () => {
@@ -75,7 +75,7 @@ test('выдача и отзыв записываются в журнал без
 });
 
 test('заказы: админ видит статусы, клиент — нет', async () => {
-  await api(srv, 'POST', '/api/orders', { cookie: bob.cookie, body: { productId: 'patterns' } });
+  await api(srv, 'POST', '/api/orders', { cookie: bob.cookie, body: { productId: 'procrastination' } });
   const list = await api(srv, 'GET', '/api/admin/orders', { cookie: admin.cookie });
   assert.equal(list.status, 200);
   assert.equal(list.body.orders.some((o) => o.paymentStatus === 'not_paid' && o.customerEmail === 'panel-bob@example.test'), true);
@@ -86,7 +86,7 @@ test('заказы: админ видит статусы, клиент — не�
 
 test('каталог для админа отдаёт цены, клиенту закрыт', async () => {
   const res = await api(srv, 'GET', '/api/admin/catalog', { cookie: admin.cookie });
-  assert.equal(res.body.products.find((p) => p.id === 'calm-body').price, 4900);
+  assert.equal(res.body.products.find((p) => p.id === 'inner-value').price, 49);
 });
 
 test('клиентский интерфейс админки: переходы статусов совпадают с сервером', () => {

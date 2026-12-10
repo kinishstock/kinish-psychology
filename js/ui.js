@@ -1,6 +1,11 @@
 // Общие HTML-хелперы. Любые пользовательские строки проходят через esc().
 import { t } from './i18n/index.js';
 import { formatMoney } from './currency.js';
+
+// Строка про экстренную службу: слова службы — ссылка на страницу помощи.
+export function urgentHtml() {
+  return t('footer.urgentText', { service: `<a class="urgent-link" href="/help">${esc(t('footer.urgentService'))}</a>` });
+}
 export function esc(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -25,7 +30,7 @@ export function emptyState(title, text = '') {
   return `<div class="empty"><p class="empty__title">${esc(title)}</p>${text ? `<p class="muted">${esc(text)}</p>` : ''}</div>`;
 }
 
-export function loadingState(text = 'Загружаем демонстрационные данные…') {
+export function loadingState(text = 'Загружаем…') {
   return `<div class="loading" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span>${esc(text)}</div>`;
 }
 
@@ -33,12 +38,9 @@ export function errorState(text = 'Что-то пошло не так. Обно�
   return `<div class="alert alert--error" role="alert">${esc(text)}</div>`;
 }
 
-export function demoBanner(text = t('banner.default')) {
-  return `<div class="demo-banner" role="note"><strong>${esc(t('banner.label'))}</strong> ${esc(text)}</div>`;
-}
 
-export function pageHead(title, lead = '') {
-  return `<header class="page-head"><h1>${esc(title)}</h1>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}</header>`;
+export function pageHead(title, lead = '', variant = '') {
+  return `<header class="page-head ${variant}"><h1>${esc(title)}</h1>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}</header>`;
 }
 
 export function statCard(label, value, hint = '') {

@@ -1,5 +1,6 @@
 // Ссылки на соцсети и быстрый выход. Адреса заполняются в SOCIAL_LINKS: пустой адрес — ссылка не показывается.
-import { t } from './i18n/index.js';
+import { t, getLang } from './i18n/index.js';
+import { bioFor } from './about-bio.js';
 import { esc } from './ui.js';
 
 export const SOCIAL_LINKS = [
@@ -29,7 +30,7 @@ export function socialBlockHtml() {
   const links = visibleSocialLinks();
   if (!links.length) return '';
   const items = links.map((item) => `<li><a href="${esc(item.url.trim())}" target="_blank" rel="noopener noreferrer me">${esc(item.label)}</a></li>`).join('');
-  return `<nav class="social" aria-label="${esc(t('social.title'))}"><h2 class="social__title">${esc(t('social.title'))}</h2><ul>${items}</ul></nav>`;
+  return `<nav class="social" aria-label="${esc(t('social.title'))}"><p class="social__cta">${esc(bioFor(getLang()).cta)}</p><h2 class="social__title">${esc(t('social.title'))}</h2><ul>${items}</ul></nav>`;
 }
 
 export function quickExitHtml() {
